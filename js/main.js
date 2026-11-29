@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=33';
-import { loadState, saveState } from './data.js?v=33';
-import { startGame } from './game.js?v=33';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=34';
+import { loadState, saveState } from './data.js?v=34';
+import { startGame } from './game.js?v=34';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -141,14 +141,20 @@ E.panels = new Set();
 E.addPanel = (p, parent = scene) => { parent.add(p.mesh); E.panels.add(p); targets.add(p.mesh); return p; };
 
 // ---------- 토스트 / 음성 ----------
-const toast = new Panel(1500, 150, 1.25, { renderOrder: 90 });
+const toast = new Panel(1400, 120, 0.95, { renderOrder: 90 });
 E.addPanel(toast); toast.show(false);
 let toastT = 0;
+const toastDY = () => (E.inMR && E.inMR()) ? 0.62 : 0.5;
+const _tq0 = new THREE.Vector3(), _tq1 = new THREE.Quaternion(), _tq2 = new THREE.Vector3(), _tq3 = new THREE.Quaternion();
 E.toast = (msg, speak = true, dur = 3800) => {
-  toast.setView(P => { P.glass(10, 10, P.W - 20, P.H - 20, 64, 'rgba(255,255,255,0.9)'); P.text(msg, P.W / 2, P.H / 2 + 2, { size: 50, weight: 700, maxW: P.W - 90 }); });
-  // 큰 화면이 열려 있으면 그 위쪽 바깥에, 아니면 눈앞 아래쪽에
-  if (!(E.toastPlace && E.toastPlace(toast))) E.placeInFront(toast, 1.6, E.toastDy ? E.toastDy() : -0.42);
-  toast.show(true); toastT = performance.now() + dur;
+  // 알림은 늘 시선 위쪽의 얇은 자막 줄에 (꽃 · 버튼 · 화면을 가리지 않게)
+  // 컴퓨터 화면에서는 화면 맨 위의 알림(HTML)만 쓰고, 헤드셋에서만 3D 자막 줄을 띄움
+  toastT = performance.now() + dur;
+  if (renderer.xr.isPresenting) {
+    toast.setView(P => { P.glass(8, 8, P.W - 16, P.H - 16, 52, 'rgba(255,255,255,0.78)'); P.text(msg, P.W / 2, P.H / 2 + 2, { size: 44, weight: 700, maxW: P.W - 80 }); });
+    E.placeInFront(toast, 1.6, toastDY());
+    toast.show(true);
+  }
   if (speak) E.say(msg);
   $('toast').textContent = msg; $('toast').style.opacity = 1;
 };
@@ -625,7 +631,15 @@ renderer.setAnimationLoop(() => {
       const z = beaconZone; E.beacon(null); E.onArrive && E.onArrive(z);
     }
   }
-  if (toast.visible && now > toastT) { toast.show(false); $('toast').style.opacity = 0; }
+  if (now > toastT && $('toast').style.opacity !== '0') $('toast').style.opacity = 0;
+  if (toast.visible && now > toastT) toast.show(false);
+  else if (toast.visible) {
+    // 고개를 따라 부드럽게 시선 위쪽에 붙어 있게
+    _tq0.copy(toast.mesh.position); _tq1.copy(toast.mesh.quaternion);
+    E.placeInFront(toast, 1.6, toastDY());
+    _tq2.copy(toast.mesh.position); _tq3.copy(toast.mesh.quaternion);
+    toast.mesh.position.copy(_tq0).lerp(_tq2, 0.12); toast.mesh.quaternion.copy(_tq1).slerp(_tq3, 0.12);
+  }
   E.onTick && E.onTick(dt, now);
   for (const p of E.panels) if (p.visible) p.draw();
   if (now - lastSave > 5000) { lastSave = now; E.state.lastVisit = Date.now(); E.save(); }

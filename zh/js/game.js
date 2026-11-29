@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=33';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=33';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=34';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=34';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -1403,6 +1403,8 @@ export function startGame(E) {
   }
   // 성장 단계 모델
   const stageModels = {};
+  const HEAD_CAPS = { Daisy_bloom_: { c: [60.9493, 0.861, -5.8023], n: [0.4843, 0.6782, -0.5527], r: 0.0732, d: 0.012 }, Daisy_bud_: { c: [60.4486, 0.6456, -5.8057], n: [0.2095, 0.7591, -0.6163], r: 0.0469, d: 0.0117 }, Sunflower_bloom_: { c: [60.9781, 1.3444, -6.8941], n: [0.0264, 0.5576, -0.8297], r: 0.0875, d: 0.021 }, Sunflower_bud_: { c: [60.4757, 1.0078, -6.8876], n: [-0.3456, 0.6703, -0.6567], r: 0.056, d: 0.0154 } };
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x7f9f55, roughness: 0.85, side: THREE.DoubleSide });
   {
     const groups = { seedling: 'Seedling_', tulip_bud: 'Tulip_bud_', tulip_bloom: 'Tulip_bloom_', daisy_bud: 'Daisy_bud_', daisy_bloom: 'Daisy_bloom_', sunflower_bud: 'Sunflower_bud_', sunflower_bloom: 'Sunflower_bloom_' };
     for (const [k, pre] of Object.entries(groups)) {
@@ -1415,6 +1417,16 @@ export function startGame(E) {
           g.add(m); if (/stem/i.test(o.name)) stem = m;
         }
       });
+      // 데이지 · 해바라기: 꽃 뒤쪽에 초록 꽃받침을 붙여 꽃대가 꽃 뒤 가운데로 들어가 보이게
+      const cap = HEAD_CAPS[pre];
+      if (cap) {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), capMat);
+        m.scale.set(cap.r, cap.d, cap.r);
+        m.position.set(...cap.c);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...cap.n).negate());
+        m.name = pre + 'cap';
+        g.add(m);
+      }
       const box = new THREE.Box3().setFromObject(stem || g);
       const base = new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2);
       g.children.forEach(c => c.position.sub(base));
