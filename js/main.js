@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=35';
-import { loadState, saveState } from './data.js?v=35';
-import { startGame } from './game.js?v=35';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=36';
+import { loadState, saveState } from './data.js?v=36';
+import { startGame } from './game.js?v=36';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -33,7 +33,7 @@ rig.add(camera);
 scene.add(rig);
 E.camera = camera; E.rig = rig; E.renderer = renderer;
 
-scene.add(new THREE.HemisphereLight(0xfffbea, 0x9a8f70, 1.6));
+const hemi = new THREE.HemisphereLight(0xfffbea, 0x9a8f70, 1.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.8);
 sun.position.set(-20, 40, 15);
 scene.add(sun);
@@ -48,7 +48,35 @@ scene.add(sun);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, depthWrite: false, fog: false }));
   sky.position.copy(B(40, -4, 0)); sky.renderOrder = -1;
   scene.add(sky);
+  E._sky = { sky, day: tx };
 }
+// ---------- 밤 모드 ----------
+const NIGHT = { value: 0 };
+const nightTint = new THREE.Color(0.34, 0.4, 0.62);
+const basicMats = [];
+let stars = null, nightSky = null;
+E.setNight = on => {
+  const n = on ? 1 : 0; NIGHT.value = n;
+  if (!nightSky) {
+    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256;
+    const g = cv.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#0a1432'); gr.addColorStop(0.55, '#1b2b5c'); gr.addColorStop(1, '#3a4c7e');
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+    nightSky = new THREE.CanvasTexture(cv); nightSky.colorSpace = THREE.SRGBColorSpace;
+    const pts = [];
+    for (let i = 0; i < 700; i++) { const u = Math.random() * Math.PI * 2, v = Math.acos(Math.random() * 0.92); pts.push(Math.sin(v) * Math.cos(u) * 250, Math.cos(v) * 250, Math.sin(v) * Math.sin(u) * 250); }
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    stars = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.3, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.9 }));
+    stars.position.copy(E._sky.sky.position); stars.renderOrder = -1; scene.add(stars);
+  }
+  stars.visible = !!on;
+  E._sky.sky.material.map = on ? nightSky : E._sky.day; E._sky.sky.material.needsUpdate = true;
+  scene.background = new THREE.Color(on ? '#16244c' : '#bfe3f7');
+  hemi.intensity = on ? 0.55 : 1.6; hemi.color.set(on ? 0x9fb4ff : 0xfffbea);
+  sun.intensity = on ? 0.45 : 1.8; sun.color.set(on ? 0xb8c8ff : 0xffffff);
+  basicMats.forEach(m => m.color.copy(on ? nightTint : new THREE.Color(1, 1, 1)));
+  if (E._cloudMat) E._cloudMat.color.set(on ? 0x5a6688 : 0xffffff);
+};
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
@@ -357,6 +385,38 @@ function click() {
 }
 E.click = click;
 
+// 환호 소리 + 축하 종소리 (파일 없이 소리를 만들어 냄)
+E.cheer = () => {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const now = actx.currentTime + 0.05;
+    const out = actx.createGain(); out.gain.value = 0.9; out.connect(actx.destination);
+    // 딩-동-댕-동 종소리
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.25, now + i * 0.12 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 1.2);
+      o.connect(g); g.connect(out); o.start(now + i * 0.12); o.stop(now + i * 0.12 + 1.3);
+    });
+    // 여러 사람이 “와아!” 하고 외치는 소리 (모음 소리를 흉내 냄)
+    for (let p = 0; p < 9; p++) {
+      const t = now + 0.35 + Math.random() * 0.35, dur = 0.9 + Math.random() * 0.5;
+      const f0 = 220 + Math.random() * 260;
+      const o = actx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f0 * 0.85, t); o.frequency.linearRampToValueAtTime(f0 * 1.25, t + 0.25); o.frequency.linearRampToValueAtTime(f0 * 0.9, t + dur);
+      const vib = actx.createOscillator(), vg = actx.createGain(); vib.frequency.value = 5 + Math.random() * 2; vg.gain.value = f0 * 0.03; vib.connect(vg); vg.connect(o.frequency);
+      const f1 = actx.createBiquadFilter(), f2 = actx.createBiquadFilter();
+      f1.type = 'bandpass'; f1.Q.value = 6; f1.frequency.setValueAtTime(750, t); f1.frequency.linearRampToValueAtTime(850, t + dur);
+      f2.type = 'bandpass'; f2.Q.value = 8; f2.frequency.setValueAtTime(1150, t); f2.frequency.linearRampToValueAtTime(1250, t + dur);
+      const g = actx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.08); g.gain.setValueAtTime(0.22, t + dur * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      const pn = actx.createStereoPanner ? actx.createStereoPanner() : null;
+      o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g);
+      if (pn) { pn.pan.value = (Math.random() * 2 - 1) * 0.7; g.connect(pn); pn.connect(out); } else g.connect(out);
+      o.start(t); vib.start(t); o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
+    }
+  } catch (e) { /* 소리 없음 */ }
+};
 // 박수 소리 (파일 없이 소리를 만들어 냄): 여러 사람이 2초쯤 손뼉 치는 소리
 E.applause = (sec = 2.6) => {
   try {
@@ -788,7 +848,7 @@ function buildClouds(root) {
       col.setXYZ(i, 0.78 + 0.22 * t, 0.83 + 0.17 * t, 0.9 + 0.1 * t);
     }
   }
-  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false });
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }); E._cloudMat = mat;
   const templates = groups.map(g => {
     const n = g.tris.length * 3, P = new Float32Array(n * 3), Cc = new Float32Array(n * col.itemSize);
     let k = 0;
@@ -841,10 +901,10 @@ async function loadBakedMaterials() {
     const [alb, lm] = await Promise.all([load(`models/bake/${s.alb}?v=${ASSET_V}`), load(`models/bake/${s.lm}?v=${ASSET_V}`)]);
     lm.anisotropy = Math.min(4, aniso);
     out[s.material] = new THREE.ShaderMaterial({
-      uniforms: { alb: { value: alb }, lm: { value: lm }, S: { value: s.scale } },
+      uniforms: { alb: { value: alb }, lm: { value: lm }, S: { value: s.scale }, night: NIGHT },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform sampler2D alb; uniform sampler2D lm; uniform float S; varying vec2 vUv;
-        void main(){ vec3 c = texture2D(alb, vUv).rgb * texture2D(lm, vUv).rgb * S; gl_FragColor = vec4(c, 1.0);
+      fragmentShader: `uniform sampler2D alb; uniform sampler2D lm; uniform float S; uniform float night; varying vec2 vUv;
+        void main(){ vec3 c = texture2D(alb, vUv).rgb * texture2D(lm, vUv).rgb * S; c *= mix(vec3(1.0), vec3(0.3, 0.36, 0.56), night); gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
         }`,
       side: THREE.DoubleSide
@@ -862,7 +922,7 @@ const MODELS = [
 const ICONS = ['rose', 'hydrangea', 'anemone', 'poppy', 'daffodil', 'iris', 'tulip', 'daisy', 'sunflower', 'tulip_bud',
   'wheelbarrow', 'sieve', 'kneeling_pad', 'hose', 'hand_fork', 'gloves', 'fertilizer', 'watering_can', 'basket', 'soil',
   'seeds', 'pot', 'plant_labels', 'pruners', 'hoe', 'cultivator', 'weeder', 'dibber',
-  'ic_basket', 'ic_market', 'ic_flowers', 'ic_tea', 'ic_mail', 'ribbon', 'wrap', 'pesticide', 'storage'];
+  'ic_basket', 'ic_market', 'ic_flowers', 'ic_tea', 'ic_mail', 'ribbon', 'wrap', 'pesticide', 'storage', 'guide_book', 'seed_daisy_pkt', 'seed_tulip_pkt', 'settings_gear'];
 
 async function boot() {
   const draco = new DRACOLoader().setDecoderPath('vendor/three/addons/libs/draco/gltf/');
@@ -902,8 +962,21 @@ async function boot() {
         const map = m.emissiveMap || m.map;
         o.material = map ? new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })
           : new THREE.MeshBasicMaterial({ color: m.emissive && m.emissive.getHex() ? m.emissive : new THREE.Color(0x15402a), side: THREE.DoubleSide });
+        if (map) basicMats.push(o.material);
       } else {
         o.material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+        basicMats.push(o.material);
+        // 나무: 아래쪽이 너무 까맣게 구워진 색을 밝게 끌어올림
+        if (name === 'trees' && o.geometry.attributes.color) {
+          const ca = o.geometry.attributes.color, n = ca.count, arr = ca.array, sz = ca.itemSize;
+          let br = [0, 0, 0], cnt = 0;
+          for (let i = 0; i < n; i++) { const r = arr[i * sz], g = arr[i * sz + 1], b = arr[i * sz + 2]; const l = 0.3 * r + 0.59 * g + 0.11 * b; if (l > 0.35) { br[0] += r; br[1] += g; br[2] += b; cnt++; } }
+          if (cnt) { br = br.map(v => v / cnt);
+            for (let i = 0; i < n; i++) { const r = arr[i * sz], g = arr[i * sz + 1], b = arr[i * sz + 2]; const l = 0.3 * r + 0.59 * g + 0.11 * b;
+              const k = Math.min(1, Math.max(0, (0.42 - l) / 0.42)) * 0.7;
+              arr[i * sz] = r + (br[0] * 0.72 - r) * k; arr[i * sz + 1] = g + (br[1] * 0.72 - g) * k; arr[i * sz + 2] = b + (br[2] * 0.72 - b) * k; }
+            ca.needsUpdate = true; }
+        }
       }
       o.matrixAutoUpdate = false; o.updateMatrix();
     });

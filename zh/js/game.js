@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=35';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=35';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=36';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=36';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -86,7 +86,7 @@ export function startGame(E) {
   function open(view, place = 'front', name = '') {
     if (!/^basket(Make|Done)/.test(name) && typeof b3Hide === 'function') b3Hide();
     // 같은 화면을 다시 그리거나 고개를 따라오는 화면이면 자리를 옮기지 않음 (화면이 튀지 않게)
-    const keep = main.visible && (name === current || FOLLOW_Z.includes(activeZone) || current === 'tut');
+    const keep = main.visible && !/^basket/.test(name) && !/^mr/.test(name);
     current = name;
     main.setView(view);
     if (keep) { }
@@ -119,13 +119,15 @@ export function startGame(E) {
       P.glass(470, 40, 980, 120, 60);
       P.text(msg, W / 2, 101, { size: 48, weight: 700 });
       P.roundBtn('close', W - 90, 92, 46, 'close', () => closeAll(), ['关闭']);
-      P.button('help', 1480, 48, 300, 96, '使用方法', () => tutorial(0), { size: 34, voice: ['使用方法', '帮助', '说明'] });
+      // 사용 방법: 동그란 아이콘
+      P.circle(1640, 96, 50, 'rgba(255,255,255,0.85)', 'rgba(255,255,255,1)', 4); P.text('?', 1640, 100, { size: 64, weight: 800, color: C.green }); P.text('使用方法', 1640, 172, { size: 24, color: C.sub, weight: 700 });
+      P.hit('help', 1585, 41, 110, 150, () => tutorial(0), { voice: ['使用方法', '帮助', '说明'] });
       P.glass(90, 380, 1740, 300, 60, 'rgba(255,255,255,0.35)');
       const items = [
         ['garden', '照料花园', 'ic_flowers', () => guideTo('garden'), ['照料花园', '花园', '种花']],
         ['train', '训练空间', 'anemone', () => trainingArea(), ['训练空间', '训练']],
         ['mail', '信箱', 'ic_mail', () => guideTo('mail'), ['信箱', '信', '心愿']],
-        ['set', '设置', 'gear', () => settings(), ['设置']]
+        ['set', '设置', 'settings_gear', () => settings(), ['设置']]
       ];
       items.forEach((it, i) => {
         const n = items.length, w = 265, gap = 30, x = 90 + (1740 - (n * w + (n - 1) * gap)) / 2 + i * (w + gap), y = 440, h = 190;
@@ -1029,7 +1031,7 @@ export function startGame(E) {
   const shopIcon = (P, id, cx, cy, s) => {
     const it = ITEMS[id];
     P.icon(it.icon, cx, cy, s);
-    if (it.kind === 'seed') { P.circle(cx + s * 0.32, cy + s * 0.3, s * 0.24, '#fff'); P.icon(FLOWERS[it.flower].icon, cx + s * 0.32, cy + s * 0.3, s * 0.4); }
+    if (it.kind === 'seed' && it.icon === 'seeds') { P.circle(cx + s * 0.32, cy + s * 0.3, s * 0.24, '#fff'); P.icon(FLOWERS[it.flower].icon, cx + s * 0.32, cy + s * 0.3, s * 0.4); }
   };
   function shopStart() {
     open(P => {
@@ -2126,17 +2128,18 @@ export function startGame(E) {
     open(P => {
       exitBtn(P, () => closeAll());
       P.glass(460, 50, 1000, 980, 60);
-      drawGlyph(P.ctx, 'gear', 590, 130, 80);
+      P.icon('settings_gear', 590, 130, 96);
       P.text('设置', 660, 130, { size: 60, weight: 700, align: 'left' });
       const row = (y, label, opts, cur, set) => {
         P.text(label, 540, y + 30, { size: 34, weight: 600, align: 'left' });
         const bw = (840 - (opts.length - 1) * 14) / opts.length;
         opts.forEach((o, k) => P.button(label + k, 540 + k * (bw + 14), y + 62, bw, 72, o, () => { set(k); E.save(); main.refresh(); }, { kind: cur === k ? 'chipOn' : 'secondary', size: 30, voice: [o] }));
       };
-      row(240, '走路速度', ['慢', '普通', '快'], st.speed, k => st.speed = k);
-      row(400, '花生长速度', ['演示用（几秒）', '实际（1小时）'], st.demo ? 0 : 1, k => st.demo = !k);
-      row(560, '背景音乐', ['开', '关'], st.bgm ? 0 : 1, k => E.setBgm(!k));
-      row(720, '语音提示（会读出文字）', ['开', '关'], st.tts ? 0 : 1, k => { st.tts = !k; if (k && window.speechSynthesis) speechSynthesis.cancel(); else E.say('已打开语音提示'); });
+      row(205, '走路速度', ['慢', '普通', '快'], st.speed, k => st.speed = k);
+      row(345, '花生长速度', ['演示用（几秒）', '实际（1小时）'], st.demo ? 0 : 1, k => st.demo = !k);
+      row(485, '花园时间', ['白天', '夜晚'], st.night ? 1 : 0, k => { st.night = !!k; E.setNight(st.night); });
+      row(625, '背景音乐', ['开', '关'], st.bgm ? 0 : 1, k => E.setBgm(!k));
+      row(765, '语音提示（会读出文字）', ['开', '关'], st.tts ? 0 : 1, k => { st.tts = !k; if (k && window.speechSynthesis) speechSynthesis.cancel(); else E.say('已打开语音提示'); });
       P.button('reset', 540, 920, 840, 64, '恢复到最初状态', () => resetConfirm(), { size: 28 });
     }, 'front', 'settings');
   }
@@ -2325,7 +2328,7 @@ export function startGame(E) {
   const _fp = new THREE.Vector3(), _fq = new THREE.Quaternion(), _tp = new THREE.Vector3(), _tq = new THREE.Quaternion();
   let following = false;
   function followFrame(dt) {
-    const on = main.visible && !E.inMR() && !E.carrying && (FOLLOW.has(activeZone) || current === 'tut');
+    const on = main.visible && !E.inMR() && !E.carrying && !/^(basket|mr)/.test(current || '');
     if (!on) { following = false; return; }
     _fp.copy(main.mesh.position); _fq.copy(main.mesh.quaternion);
     E.placeInFront(main); _tp.copy(main.mesh.position); _tq.copy(main.mesh.quaternion);
@@ -2341,6 +2344,43 @@ export function startGame(E) {
     }
   }
 
+  // ================= 축하: 꽃가루 + 박수 + 환호 =================
+  function confetti() {
+    const h = E.headWorld(), yaw = E.headYaw();
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    const cols = [0xf08c1e, 0xf5c542, 0xe98aa0, 0x7fb069, 0x8fc5ef, 0xffffff];
+    const geo = new THREE.PlaneGeometry(0.055, 0.035);
+    const bits = [];
+    for (let i = 0; i < 120; i++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide, transparent: true }));
+      const side = (Math.random() * 2 - 1) * 1.1;
+      m.position.set(h.x + fx * (1.3 + Math.random() * 0.6) + Math.cos(yaw) * side, h.y + 0.25 + Math.random() * 0.7, h.z + fz * (1.3 + Math.random() * 0.6) - Math.sin(yaw) * side);
+      m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+      m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 0.4, Math.random() * 0.9, (Math.random() - 0.5) * 0.4);
+      m.userData.spin = (Math.random() - 0.5) * 8;
+      E.scene.add(m); bits.push(m);
+    }
+    const t0 = performance.now();
+    let last = t0;
+    const step = () => {
+      const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const age = (now - t0) / 1000;
+      bits.forEach(m => {
+        m.userData.v.y -= 0.9 * dt; m.userData.v.multiplyScalar(0.985);
+        m.position.addScaledVector(m.userData.v, dt);
+        m.rotation.x += m.userData.spin * dt; m.rotation.z += m.userData.spin * 0.6 * dt;
+        if (age > 3.2) m.material.opacity = Math.max(0, 1 - (age - 3.2) / 1.2);
+      });
+      if (age < 4.5) setTimeout(step, 16);
+      else bits.forEach(m => { E.scene.remove(m); m.material.dispose(); });
+    };
+    step();
+  }
+  function celebrate() {
+    confetti();
+    E.cheer && E.cheer();
+    E.applause && E.applause(3.2);
+  }
   // ================= 처음 안내 (따라 하며 배우기) =================
   const QUEST = [
     { k: 'flash', title: '试试闪光找花', text: '在训练空间里玩一次“闪光找花”。这是记住刚出现的花在哪里的训练。', btn: '打开训练空间', go: () => trainingArea() },
@@ -2414,7 +2454,7 @@ export function startGame(E) {
     open(P => {
       P.glass(310, 60, 1300, 960, 60);
       P.circle(W / 2, 170, 74, C.green); drawGlyph(P.ctx, 'check', W / 2, 170, 92);
-      P.text('新手指南全部完成！', W / 2, 300, { size: 58, weight: 700 });
+      P.text('恭喜！新手指南全部完成了', W / 2, 300, { size: 56, weight: 700 });
       P.text('花园里的地方都逛过了。这些是你做过的事情。', W / 2, 365, { size: 32, color: C.sub });
       L.forEach((it, k) => { const x = 470 + (k % 4) * 330, y = 470 + Math.floor(k / 4) * 170;
         P.circle(x, y, 52, '#f8f6ef'); P.icon(it[0], x, y, 80);
@@ -2422,8 +2462,8 @@ export function startGame(E) {
       P.text('指南过程中用掉的花币和物品，都已经恢复成原来的样子了。现在可以在自己的花园里自由玩了。', W / 2, 820, { size: 32, color: C.ink, maxW: 1150 });
       P.button('go', 610, 890, 700, 105, '开始逛花园', () => closeAll(), { kind: 'primary', size: 40, voice: ['开始', '四处看看'] });
     }, 'front', 'questEnd');
-    E.applause && E.applause();
-    setTimeout(() => E.say('新手指南全部完成！过程中用掉的花币和物品都已经恢复了。'), 2200);
+    celebrate();
+    setTimeout(() => E.say('恭喜！新手指南全部完成了。指南过程中用掉的花币和物品，都已经恢复成原来的样子了。'), 3300);
   }
   function questShow(speak) {
     if (!quest) { guideCard.show(false); return; }
@@ -2475,6 +2515,16 @@ export function startGame(E) {
       if (want) { placeGuide(true); if (quest.pendingSay && QUEST[quest.i]) { quest.pendingSay = false; const q = QUEST[quest.i]; E.say(q.title + '. ' + q.text); } }
     }
     if (!want) return;
+    const h = guideTarget(_gt);
+    _gp.copy(guideCard.mesh.position);
+    const a1 = Math.atan2(_gp.x - h.x, _gp.z - h.z), a2 = Math.atan2(_gt.x - h.x, _gt.z - h.z);
+    let da = Math.abs(a1 - a2) % (Math.PI * 2); if (da > Math.PI) da = Math.PI * 2 - da;
+    if (da > 0.45 || _gp.distanceTo(_gt) > 0.8) guideMove = true;
+    if (guideMove) {
+      const k = 1 - Math.exp(-(dt || 0.016) * 3.5);
+      guideCard.mesh.position.lerp(_gt, k); guideCard.mesh.lookAt(h.x, h.y, h.z);
+      if (guideCard.mesh.position.distanceTo(_gt) < 0.03) guideMove = false;
+    }
   }
 
   // 안내 중: 지금 화면에서 눌러야 할 버튼을 알려 주기
@@ -2655,7 +2705,7 @@ export function startGame(E) {
       P.button('menu', 30, 30, 300, 110, '菜单', () => E.onMenuButton && E.onMenuButton(), { size: 40, voice: [] });
       P.button('talk', 350, 30, 400, 110, E.listening ? '正在说话 · 再按一次结束' : '说话', () => { if (E.listening) E.voiceStop(); else E.voiceStart(); setTimeout(paintHud, 50); }, { kind: E.listening ? 'primary' : 'secondary', size: E.listening ? 30 : 40, voice: [] });
       P.button('exit', 770, 30, 300, 110, '退出 VR', () => E.exitXR && E.exitXR(), { size: 36, voice: [] });
-      P.circle(1180, 85, 62, C.green, '#fff', 5); P.icon('plant_labels', 1180, 85, 84);
+      P.icon('guide_book', 1180, 85, 124);
       P.hit('guide', 1118, 23, 124, 124, () => E.onGuideButton && E.onGuideButton(), { voice: [] });
     });
   }
@@ -2710,5 +2760,6 @@ export function startGame(E) {
   E.onEnterVR = () => { startPose(); if (mrReturn) { const f = mrReturn; mrReturn = null; setTimeout(f, 300); return; } setTimeout(() => { if (!S.tutorialDone) tutorial(0); else { mainMenu(); if (quest) questShow(true); } if (dailyMsg) setTimeout(() => E.toast(dailyMsg), 600); dailyMsg = null; }, 200); };
   startPose();
   E.refreshWatch();
-  window.MG_game = { questFinish, questStop, _S: () => S, questStart, _quest: () => quest, qev: k => qev(k), tutorial, _tut: () => tut, trainingArea, flashStart, shopStart, _cur: () => current, _sell: { sellableTotal, sellFlower, wildLeft, sellableOf, loginBonus }, mrInfo, mrBegin, _mr: () => mr, _mrPick: k => mrPick(mr.items[k]), customSetup, cartView, _sel: (i, c) => slotSelect(i, c), _apply: (i, k, it) => applyNeed(i, k, it), plantInfo, _b3slot: k => basketSlot(k), _bk: () => bk, basketStart, basketCheck, basketMake, basketDone, shopBuy, unlockPanel, plantInfo, _flashResult: (ok) => { flash = { level: 3 }; flashResult(ok, false); }, mainMenu, trainingArea, flashStart, shopStart, teaEntry, marketScreen, settings, mailScreen, inventory, guideTo, arrive: id => arrive(ZONES[id]), ZONES };
+  if (S.settings.night) E.setNight(true);
+  window.MG_game = { celebrate, questFinish, questStop, _S: () => S, questStart, _quest: () => quest, qev: k => qev(k), tutorial, _tut: () => tut, trainingArea, flashStart, shopStart, _cur: () => current, _sell: { sellableTotal, sellFlower, wildLeft, sellableOf, loginBonus }, mrInfo, mrBegin, _mr: () => mr, _mrPick: k => mrPick(mr.items[k]), customSetup, cartView, _sel: (i, c) => slotSelect(i, c), _apply: (i, k, it) => applyNeed(i, k, it), plantInfo, _b3slot: k => basketSlot(k), _bk: () => bk, basketStart, basketCheck, basketMake, basketDone, shopBuy, unlockPanel, plantInfo, _flashResult: (ok) => { flash = { level: 3 }; flashResult(ok, false); }, mainMenu, trainingArea, flashStart, shopStart, teaEntry, marketScreen, settings, mailScreen, inventory, guideTo, arrive: id => arrive(ZONES[id]), ZONES };
 }

@@ -1,7 +1,7 @@
 // 기억정원 · 게임 데이터와 저장
 export const ITEMS = {
-  seed_tulip:     { name: '튤립 씨앗',     icon: 'seeds', flower: 'tulip',     price: 10, tab: 0, kind: 'seed' },
-  seed_daisy:     { name: '데이지 씨앗',   icon: 'seeds', flower: 'daisy',     price: 10, tab: 0, kind: 'seed' },
+  seed_tulip:     { name: '튤립 씨앗',     icon: 'seed_tulip_pkt', flower: 'tulip',     price: 10, tab: 0, kind: 'seed' },
+  seed_daisy:     { name: '데이지 씨앗',   icon: 'seed_daisy_pkt', flower: 'daisy',     price: 10, tab: 0, kind: 'seed' },
   seed_sunflower: { name: '해바라기 씨앗', icon: 'seeds', flower: 'sunflower', price: 10, tab: 0, kind: 'seed' },
   pot:            { name: '화분',          icon: 'pot',            price: 5,  tab: 0 },
   fertilizer:     { name: '비료',          icon: 'fertilizer',     price: 5,  tab: 0, kind: 'use' },
