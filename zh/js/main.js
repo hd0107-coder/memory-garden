@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=34';
-import { loadState, saveState } from './data.js?v=34';
-import { startGame } from './game.js?v=34';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=35';
+import { loadState, saveState } from './data.js?v=35';
+import { startGame } from './game.js?v=35';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -356,6 +356,32 @@ function click() {
   } catch (e) { /* 소리 없음 */ }
 }
 E.click = click;
+
+// 박수 소리 (파일 없이 소리를 만들어 냄): 여러 사람이 2초쯤 손뼉 치는 소리
+E.applause = (sec = 2.6) => {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const sr = actx.sampleRate, len = Math.floor(sr * 0.05);
+    const buf = actx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.008));
+    const out = actx.createGain(); out.gain.value = 4; out.connect(actx.destination);
+    duck(true); setTimeout(() => duck(false), sec * 1000 + 400);
+    const t0 = actx.currentTime + 0.05, people = 7;
+    for (let p = 0; p < people; p++) {
+      const rate = 3.6 + Math.random() * 1.6, pan = (Math.random() * 2 - 1) * 0.7, tone = 900 + Math.random() * 1400;
+      for (let t = Math.random() * 0.2; t < sec; t += 1 / rate * (0.85 + Math.random() * 0.3)) {
+        const src = actx.createBufferSource(); src.buffer = buf; src.playbackRate.value = 0.8 + Math.random() * 0.5;
+        const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = tone; bp.Q.value = 0.9;
+        const g = actx.createGain(); g.gain.value = (0.18 + Math.random() * 0.14) * (t > sec - 0.7 ? Math.max(0, (sec - t) / 0.7) : 1);
+        const pn = actx.createStereoPanner ? actx.createStereoPanner() : null;
+        src.connect(bp); bp.connect(g);
+        if (pn) { pn.pan.value = pan; g.connect(pn); pn.connect(out); } else g.connect(out);
+        src.start(t0 + t);
+      }
+    }
+  } catch (e) { /* 소리 없음 */ }
+};
 
 // ---------- 화면 모드 입력 ----------
 let pitch = 0, drag = null;

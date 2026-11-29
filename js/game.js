@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=34';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=34';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=35';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=35';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -2422,7 +2422,8 @@ export function startGame(E) {
       P.text('안내하는 동안 쓴 꽃 코인과 물건은 원래대로 돌려 놓았어요. 이제 내 정원에서 자유롭게 즐겨 보세요.', W / 2, 820, { size: 32, color: C.ink, maxW: 1150 });
       P.button('go', 610, 890, 700, 105, '정원 둘러보기 시작', () => closeAll(), { kind: 'primary', size: 40, voice: ['시작', '둘러보기'] });
     }, 'front', 'questEnd');
-    E.say('처음 안내를 모두 마쳤어요! 안내하는 동안 쓴 꽃 코인과 물건은 원래대로 돌려 놓았어요.');
+    E.applause && E.applause();
+    setTimeout(() => E.say('처음 안내를 모두 마쳤어요! 안내하는 동안 쓴 꽃 코인과 물건은 원래대로 돌려 놓았어요.'), 2200);
   }
   function questShow(speak) {
     if (!quest) { guideCard.show(false); return; }

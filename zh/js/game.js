@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=34';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=34';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=35';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=35';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -2422,7 +2422,8 @@ export function startGame(E) {
       P.text('指南过程中用掉的花币和物品，都已经恢复成原来的样子了。现在可以在自己的花园里自由玩了。', W / 2, 820, { size: 32, color: C.ink, maxW: 1150 });
       P.button('go', 610, 890, 700, 105, '开始逛花园', () => closeAll(), { kind: 'primary', size: 40, voice: ['开始', '四处看看'] });
     }, 'front', 'questEnd');
-    E.say('新手指南全部完成！过程中用掉的花币和物品都已经恢复了。');
+    E.applause && E.applause();
+    setTimeout(() => E.say('新手指南全部完成！过程中用掉的花币和物品都已经恢复了。'), 2200);
   }
   function questShow(speak) {
     if (!quest) { guideCard.show(false); return; }
