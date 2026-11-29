@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=38';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=38';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=39';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=39';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -1655,7 +1655,7 @@ export function startGame(E) {
     const started = startGrowIfReady(s);
     E.toast(started ? `${f}가 자라기 시작했어요!` : left ? `${nd.name}가 ${left}번 더 필요해요` : `${nd.name} 완료! 다른 표시도 확인해 보세요`, false);
     log('garden', { act: key, type: s.type }); E.save(); updateSlot(i);
-    if (quest) { quest.did = quest.did || {}; quest.did[key] = true; setTimeout(() => qev(key), 600); }
+    if (quest) { quest.did = quest.did || {}; quest.did[key] = true; setTimeout(() => qev(key), 300); }
   }
   function fertSlot(i) {
     const s = S.slots[i];
@@ -1682,7 +1682,7 @@ export function startGame(E) {
     addInv('seed_' + type, -1);
     S.slots[i] = { type, stage: 0, watered: false, readyAt: 0, fert: false, needs: genNeeds(0) };
     log('train', { game: 'garden', act: 'plant', type, rec: S.rec === 'garden' });
-    if (quest) { S.slots[i].needs = { water: 1, fert: 1, sun: 1 }; quest.slot = i; E.save(); updateSlot(i); setTimeout(() => qev('plant'), 1200); }
+    if (quest) { S.slots[i].needs = { water: 1, fert: 1, sun: 1 }; quest.slot = i; E.save(); updateSlot(i); setTimeout(() => qev('plant'), 500); }
     E.save(); updateSlot(i);
     E.toast(`${FLOWERS[type].name}를 심었어요! 꽃 위에 켜진 표시를 보고 돌봐 주세요`);
     closePopup();
@@ -2517,8 +2517,8 @@ export function startGame(E) {
     if (!quest || !QUEST[quest.i] || QUEST[quest.i].k !== key) return;
     quest.i++; S.questStep = quest.i; E.save();
     if (quest.i >= QUEST.length) { guideCard.show(false); setTimeout(questFinish, 1500); return; }
-    E.toast('잘했어요! 다음 안내를 볼까요?', false, 2500);
-    setTimeout(() => questShow(true), 2600);
+    E.toast('잘했어요!', false, 1200);
+    setTimeout(() => questShow(true), 350);
   }
   // 안내 카드는 눈앞 아래쪽에 두고, 고개를 크게 돌리면 따라옴
   const _gp = new THREE.Vector3(), _gt = new THREE.Vector3();
@@ -2661,17 +2661,24 @@ export function startGame(E) {
     const gb = null;
     if (gardenBar.guideId !== gb) { gardenBar.guideId = gb; gardenBar.guideText = gb ? PRESS : ''; gardenBar.refresh(); }
     let tgt = null, txt = '';
-    if (quest && !main.visible && !E.inMR()) {
+    let tagY = null;
+    // 안내 카드가 떠 있는 동안은 3D 표시를 숨겨서, 카드의 버튼을 누른 다음에 하나씩 보이게
+    if (quest && !main.visible && !E.inMR() && !guideCard.visible) {
       const c = E.carrying && E.carrying.id;
       const pi = quest.slot != null ? quest.slot : S.slots.findIndex(q => q && q.needs && q.needs[k]);
       if (k === 'plant') { const i = S.slots.findIndex(q => !q); if (i >= 0 && (!c || c.startsWith('seed_'))) { tgt = slotObjs[i].root; txt = c ? '여기에 놓으세요' : '빈 자리를 누르세요'; } }
-      if ((k === 'water' || k === 'fert') && !c && pi >= 0 && slotObjs[pi]) { tgt = slotObjs[pi].root; txt = '꽃을 누르세요'; }
+      if ((k === 'water' || k === 'fert') && !c && pi >= 0 && slotObjs[pi]) {
+        tgt = slotObjs[pi].root; txt = '꽃을 누르세요';
+        // 꽃 위의 물·비료 표시를 가리지 않게 그 위로 올림
+        const sp = slotObjs[pi].status.sprite;
+        if (sp && sp.visible) { sp.getWorldPosition(_mp); tagY = _mp.y - tgt.getWorldPosition(_mc).y + 0.32; }
+      }
       if ((k === 'water' && c === 'watering_can') || (k === 'fert' && c === 'fertilizer') || k === 'sun') {
         const i = quest.slot != null ? quest.slot : S.slots.findIndex(q => q && q.needs && q.needs[k]);
         if (i >= 0 && slotObjs[i]) { tgt = slotObjs[i].status.sprite; txt = k === 'sun' ? '여기를 누르세요' : '여기에 놓으세요'; }
       }
     }
-    markFrame(tgt, txt, now);
+    markFrame(tgt, txt, now, tagY);
   }
   // 3D 안내 표시 (주황 고리 + 말풍선)
   const mark = new THREE.Group();
@@ -2681,7 +2688,7 @@ export function startGame(E) {
   mark.visible = false; E.scene.add(mark);
   let markTxt = '';
   const _mp = new THREE.Vector3(), _mc = new THREE.Vector3();
-  function markFrame(obj, txt, now) {
+  function markFrame(obj, txt, now, tagY) {
     mark.visible = !!obj;
     if (!obj) return;
     obj.getWorldPosition(_mp); mark.position.copy(_mp);
@@ -2698,14 +2705,14 @@ export function startGame(E) {
         ctx.fillStyle = '#fff'; ctx.font = `700 52px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, b.W / 2, (b.H - 40) / 2 + 8);
       });
     }
-    markTag.sprite.position.y = (flat ? 0.36 : 0.3) + 0.03 * Math.sin(now / 300);
+    markTag.sprite.position.y = (tagY != null ? tagY : (flat ? 0.36 : 0.3)) + 0.03 * Math.sin(now / 300);
   }
   // 초록 빛기둥이 안 보이면 어느 쪽인지 알려 주기
   const dirTag = new Bubble(1000, 170, 1.0); dirTag.sprite.renderOrder = 92; dirTag.sprite.visible = false; E.scene.add(dirTag.sprite);
   let dirSide = 0, dirSaid = null;
   function dirFrame() {
     const bp = E.beaconPos && E.beaconPos();
-    if (!bp || main.visible || E.inMR()) { dirTag.sprite.visible = false; dirSide = 0; if (!bp) dirSaid = null; return; }
+    if (!bp || main.visible || E.inMR() || guideCard.visible) { dirTag.sprite.visible = false; dirSide = 0; if (!bp) dirSaid = null; return; }
     const h = E.headWorld(), yaw = E.headYaw();
     const want = Math.atan2(-(bp.x - h.x), -(bp.z - h.z));
     let d = want - yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -2796,5 +2803,5 @@ export function startGame(E) {
   startPose();
   E.refreshWatch();
   if (S.settings.night) E.setNight(true);
-  window.MG_game = { _upd: i => updateSlot(i), celebrate, questFinish, questStop, _S: () => S, questStart, _quest: () => quest, qev: k => qev(k), tutorial, _tut: () => tut, trainingArea, flashStart, shopStart, _cur: () => current, _sell: { sellableTotal, sellFlower, wildLeft, sellableOf, loginBonus }, mrInfo, mrBegin, _mr: () => mr, _mrPick: k => mrPick(mr.items[k]), customSetup, cartView, _sel: (i, c) => slotSelect(i, c), _apply: (i, k, it) => applyNeed(i, k, it), plantInfo, _b3slot: k => basketSlot(k), _bk: () => bk, basketStart, basketCheck, basketMake, basketDone, shopBuy, unlockPanel, plantInfo, _flashResult: (ok) => { flash = { level: 3 }; flashResult(ok, false); }, mainMenu, trainingArea, flashStart, shopStart, teaEntry, marketScreen, settings, mailScreen, inventory, guideTo, arrive: id => arrive(ZONES[id]), ZONES };
+  window.MG_game = { _slotPos: i => { const v = slotObjs[i].root.getWorldPosition(new THREE.Vector3()); return [v.x, v.y, v.z]; }, _upd: i => updateSlot(i), celebrate, questFinish, questStop, _S: () => S, questStart, _quest: () => quest, qev: k => qev(k), tutorial, _tut: () => tut, trainingArea, flashStart, shopStart, _cur: () => current, _sell: { sellableTotal, sellFlower, wildLeft, sellableOf, loginBonus }, mrInfo, mrBegin, _mr: () => mr, _mrPick: k => mrPick(mr.items[k]), customSetup, cartView, _sel: (i, c) => slotSelect(i, c), _apply: (i, k, it) => applyNeed(i, k, it), plantInfo, _b3slot: k => basketSlot(k), _bk: () => bk, basketStart, basketCheck, basketMake, basketDone, shopBuy, unlockPanel, plantInfo, _flashResult: (ok) => { flash = { level: 3 }; flashResult(ok, false); }, mainMenu, trainingArea, flashStart, shopStart, teaEntry, marketScreen, settings, mailScreen, inventory, guideTo, arrive: id => arrive(ZONES[id]), ZONES };
 }
