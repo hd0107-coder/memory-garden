@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=37';
-import { loadState, saveState } from './data.js?v=37';
-import { startGame } from './game.js?v=37';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=38';
+import { loadState, saveState } from './data.js?v=38';
+import { startGame } from './game.js?v=38';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -89,14 +89,19 @@ function buildFireflies() {
   E._plantRoots.forEach(r => r.traverse(o => {
     if (!o.isMesh) return;
     const P = o.geometry.attributes.position; o.updateWorldMatrix(true, false);
-    for (let k = 0; k < 6; k++) { v.fromBufferAttribute(P, Math.floor(Math.random() * P.count)).applyMatrix4(o.matrixWorld); if (v.y > 0.15 && v.y < 1.4) cand.push(v.clone()); }
+    for (let k = 0; k < 60; k++) { v.fromBufferAttribute(P, Math.floor(Math.random() * P.count)).applyMatrix4(o.matrixWorld); if (v.y > 0.15 && v.y < 1.4) cand.push(v.clone()); }
   }));
   // 내 정원 꽃밭 위에도 몇 마리
   const ex = (E._ffExtra || []).filter((_, i) => i % 2 === 0).map(p => p.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.3, 0, (Math.random() - 0.5) * 0.3)));
-  const N = Math.min(40, cand.length);
+  // 꽃밭마다 고르게: 1.5m 칸으로 나눠서 칸마다 돌아가며 하나씩
+  const cells = new Map();
+  cand.sort(() => Math.random() - 0.5).forEach(c => { const k = Math.floor(c.x / 1.5) + ',' + Math.floor(c.z / 1.5); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(c); });
+  const pick = []; const lists = [...cells.values()];
+  for (let r = 0; pick.length < 95 && r < 3; r++) for (const l of lists) { if (l[r] && pick.length < 95) pick.push(l[r]); }
+  const N = pick.length;
   ffBase = new Float32Array(N * 3); ffSeed = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
-    const c = cand.splice(Math.floor(Math.random() * cand.length), 1)[0];
+    const c = pick[i];
     ffBase.set([c.x, c.y + 0.25 + Math.random() * 0.35, c.z], i * 3);
     ffSeed.set([Math.random() * 6.28, 0.4 + Math.random() * 0.5, Math.random() * 6.28], i * 3);
   }
@@ -425,13 +430,22 @@ function doSelect(ptr) {
 let actx = null;
 const clickAudio = new Audio('assets/audio/click.mp3'); clickAudio.preload = 'auto';
 const bgm = new Audio('assets/audio/bgm.mp3'); bgm.loop = true; bgm.preload = 'auto';
-const BGM_VOL = 0.25;
-bgm.volume = BGM_VOL;
-function duck(on) { bgm.volume = on ? 0.06 : BGM_VOL; }
+// 배경 음악 크기: 설정의 vol (0~1)
+const bgmVol = () => { const s = E.state.settings; return 0.42 * (s.vol == null ? 0.6 : s.vol); };
+bgm.volume = 0.25;
+function duck(on) { bgm.volume = on ? Math.min(0.06, bgmVol()) : bgmVol(); }
 E.setBgm = on => {
   E.state.settings.bgm = on; E.save();
-  if (on) bgm.play().catch(() => { }); else bgm.pause();
+  bgm.volume = bgmVol();
+  if (on && bgmVol() > 0.001) bgm.play().catch(() => { }); else bgm.pause();
 };
+E.setBgmVol = v => {
+  const s = E.state.settings; s.vol = Math.max(0, Math.min(1, v)); s.bgm = s.vol > 0.02; E.save();
+  bgm.volume = bgmVol();
+  if (s.bgm) bgm.play().catch(() => { }); else bgm.pause();
+};
+// 걷는 속도: 설정의 walk (0~1)
+E.walkK = () => { const s = E.state.settings; return s.walk == null ? [0.15, 0.45, 0.8][s.speed == null ? 1 : s.speed] : s.walk; };
 function click() {
   try { const a = clickAudio.cloneNode(); a.volume = 0.7; a.play().catch(() => { }); return; } catch (e) { /* 아래 소리로 */ }
 
@@ -736,7 +750,7 @@ renderer.setAnimationLoop(() => {
       E[key + '4'] = b4; E[key + '5'] = b5;
       if (st === 'L' && !mrSession) {
         try {
-          const sp = ([0.7, 1.2, 1.8][E.state.settings.speed] || 1.2) * dt;
+          const sp = (0.5 + 1.6 * E.walkK()) * dt;
           if (Math.hypot(ax[0], ax[1]) > 0.2) {
             const yaw = E.headYaw();
             const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
@@ -746,7 +760,7 @@ renderer.setAnimationLoop(() => {
       }
       // 왼손 컨트롤러가 없으면 오른손 스틱 앞뒤로 걷기
       if (st === 'R' && !hasLeft && !mrSession && Math.abs(ax[1]) > 0.3 && Math.abs(ax[1]) > Math.abs(ax[0])) {
-        const sp = ([0.7, 1.2, 1.8][E.state.settings.speed] || 1.2) * dt;
+        const sp = (0.5 + 1.6 * E.walkK()) * dt;
         const yaw = E.headYaw();
         tryMove(-Math.sin(yaw) * -ax[1] * sp, -Math.cos(yaw) * -ax[1] * sp);
       }
@@ -759,7 +773,7 @@ renderer.setAnimationLoop(() => {
     }
   } else {
     // 키보드 이동
-    const sp = [1.2, 1.8, 2.6][E.state.settings.speed] * dt;
+    const sp = (1.0 + 2.0 * E.walkK()) * dt;
     let f = 0, s = 0;
     if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1;
     if (keys.KeyD) s += 1; if (keys.KeyA) s -= 1;

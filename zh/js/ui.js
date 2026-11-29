@@ -261,7 +261,7 @@ export class Panel {
     const x = uv.x * this.W, y = (1 - uv.y) * this.H;
     for (let i = this.hits.length - 1; i >= 0; i--) {
       const h = this.hits[i];
-      if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h && !h.disabled) return h;
+      if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h && !h.disabled) { h.ux = (x - h.x) / h.w; return h; }
     }
     return null;
   }
@@ -273,7 +273,7 @@ export class Panel {
     if (!h || h.disabled) return false;
     this.pressed = h.id; this.pressT = performance.now(); this.dirty = true;
     setTimeout(() => { this.pressed = null; this.dirty = true; }, 160);
-    h.cb && h.cb();
+    h.cb && h.cb(h.slider ? h.ux : undefined);
     return true;
   }
   // ---- 그리기 도우미 ----

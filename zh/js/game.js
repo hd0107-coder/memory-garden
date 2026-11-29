@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=37';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=37';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=38';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=38';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -1407,7 +1407,7 @@ export function startGame(E) {
   const stageModels = {};
   const HEAD_CAPS = { Daisy_bloom_: { c: [60.9493, 0.861, -5.8023], n: [0.4843, 0.6782, -0.5527], r: 0.0732, d: 0.012 }, Daisy_bud_: { c: [60.4486, 0.6456, -5.8057], n: [0.2095, 0.7591, -0.6163], r: 0.0469, d: 0.0117 }, Sunflower_bloom_: { c: [60.9781, 1.3444, -6.8941], n: [0.0264, 0.5576, -0.8297], r: 0.0875, d: 0.021 }, Sunflower_bud_: { c: [60.4757, 1.0078, -6.8876], n: [-0.3456, 0.6703, -0.6567], r: 0.056, d: 0.0154 } };
   // 데이지: 꽃 얼굴을 꽃대 끝 방향에 맞춰 돌려서, 꽃대가 꽃 뒤 한가운데로 곧게 들어가게
-  const HEAD_ALIGN = { Daisy_bloom_: { tip: [60.948, 0.8605, -5.807], t: [0.0885, 0.9307, -0.3548], cc: [60.9697, 0.8897, -5.8256], n: [0.5359, 0.7204, -0.4403], a: 0.0409 }, Daisy_bud_: { tip: [60.4478, 0.6448, -5.8093], t: [0.0563, 0.8876, -0.4572], cc: [60.454, 0.6654, -5.8218], n: [0.2429, 0.8354, -0.493], a: 0.0249 } };
+  const HEAD_ALIGN = { Daisy_bloom_: { tip: [60.948, 0.8605, -5.807], t: [0.0885, 0.9307, -0.3548], cc: [60.9697, 0.8897, -5.8256], n: [0.5359, 0.7204, -0.4403], a: 0.0409 }, Daisy_bud_: { tip: [60.4478, 0.6448, -5.8093], t: [0.0563, 0.8876, -0.4572], cc: [60.454, 0.6654, -5.8218], n: [0.2429, 0.8354, -0.493], a: 0.0249 }, Sunflower_bloom_: { tip: [60.978, 1.3382, -6.885], t: [-0.4164, 0.8227, -0.3869], cc: [60.9782, 1.3469, -6.8978], n: [0.0089, 0.5605, -0.8281], a: 0.0155 }, Sunflower_bud_: { tip: [60.4781, 1.0036, -6.8839], t: [-0.5273, 0.7256, -0.4421], cc: [60.4747, 1.0098, -6.8894], n: [-0.3629, 0.6629, -0.6549], a: 0.009 } };
   const capMat = new THREE.MeshStandardMaterial({ color: 0x7f9f55, roughness: 0.85, side: THREE.DoubleSide });
   {
     const groups = { seedling: 'Seedling_', tulip_bud: 'Tulip_bud_', tulip_bloom: 'Tulip_bloom_', daisy_bud: 'Daisy_bud_', daisy_bloom: 'Daisy_bloom_', sunflower_bud: 'Sunflower_bud_', sunflower_bloom: 'Sunflower_bloom_' };
@@ -2139,18 +2139,35 @@ export function startGame(E) {
       P.glass(460, 50, 1000, 980, 60);
       P.icon('settings_gear', 590, 130, 96);
       P.text('设置', 660, 130, { size: 60, weight: 700, align: 'left' });
-      const row = (y, label, opts, cur, set) => {
+      const touch = id => { if (quest && QUEST[quest.i] && QUEST[quest.i].k === 'set') (quest.setTouched = quest.setTouched || {})[id] = true; };
+      const row = (y, id, label, opts, cur, set) => {
         P.text(label, 540, y + 30, { size: 34, weight: 600, align: 'left' });
         const bw = (840 - (opts.length - 1) * 14) / opts.length;
-        opts.forEach((o, k) => P.button(label + k, 540 + k * (bw + 14), y + 62, bw, 72, o, () => { set(k); E.save(); main.refresh(); }, { kind: cur === k ? 'chipOn' : 'secondary', size: 30, voice: [o] }));
+        opts.forEach((o, k) => P.button(id + k, 540 + k * (bw + 14), y + 62, bw, 72, o, () => { set(k); touch(id); E.save(); main.refresh(); }, { kind: cur === k ? 'chipOn' : 'secondary', size: 30, voice: [o] }));
       };
-      row(205, '走路速度', ['慢', '普通', '快'], st.speed, k => st.speed = k);
-      row(345, '花生长速度', ['演示用（几秒）', '实际（1小时）'], st.demo ? 0 : 1, k => st.demo = !k);
-      row(485, '花园时间', ['白天', '夜晚'], st.night ? 1 : 0, k => { st.night = !!k; E.setNight(st.night); });
-      row(625, '背景音乐', ['开', '关'], st.bgm ? 0 : 1, k => E.setBgm(!k));
-      row(765, '语音提示（会读出文字）', ['开', '关'], st.tts ? 0 : 1, k => { st.tts = !k; if (k && window.speechSynthesis) speechSynthesis.cancel(); else E.say('已打开语音提示'); });
-      P.button('reset', 540, 910, 300, 84, '恢复初始状态', () => resetConfirm(), { size: 28 });
-      P.button('ok', 860, 910, 520, 84, '确认（保存修改）', () => { E.save(); closeAll(); E.toast('设置已保存'); qev('set'); }, { kind: 'primary', size: 34, voice: ['确认', '保存'] });
+      // 한 줄로 된 조절 막대: 선 위 아무 곳이나 누르면 그만큼으로 바뀜
+      const slider = (y, id, label, val, ends, set) => {
+        P.text(label, 540, y + 30, { size: 34, weight: 600, align: 'left' });
+        P.text(Math.round(val * 100) + '%', 1380, y + 30, { size: 30, weight: 700, align: 'right', color: C.sub });
+        const x0 = 590, x1 = 1330, ty = y + 100, kx = x0 + (x1 - x0) * val;
+        P.rect(x0 - 12, ty - 12, x1 - x0 + 24, 24, 12, 'rgba(255,255,255,0.75)', 'rgba(255,255,255,0.95)', 2);
+        P.rect(x0 - 12, ty - 12, Math.max(24, kx - x0 + 24), 24, 12, C.green);
+        for (let k = 0; k <= 4; k++) P.circle(x0 + (x1 - x0) * k / 4, ty, 5, 'rgba(90,110,70,0.45)');
+        P.circle(kx, ty, P.hover === id ? 38 : 34, '#ffffff', C.green, 6);
+        P.text(ends[0], x0 - 10, ty + 52, { size: 26, color: C.sub, align: 'left' });
+        P.text(ends[1], x1 + 10, ty + 52, { size: 26, color: C.sub, align: 'right' });
+        const hx = 530, hw = 860;
+        P.hit(id, hx, ty - 50, hw, 100, ux => { if (ux == null) return; set(Math.max(0, Math.min(1, (hx + ux * hw - x0) / (x1 - x0)))); touch(id); E.save(); main.refresh(); }, { slider: true, voice: [] });
+      };
+      row(190, 'night', '花园时间', ['白天', '夜晚'], st.night ? 1 : 0, k => { st.night = !!k; E.setNight(st.night); });
+      row(330, 'tts', '语音提示（会读出文字）', ['开', '关'], st.tts ? 0 : 1, k => { st.tts = !k; if (k && window.speechSynthesis) speechSynthesis.cancel(); else E.say('已打开语音提示'); });
+      slider(470, 'walk', '走路速度', E.walkK(), ['慢', '快'], v => st.walk = v);
+      slider(650, 'vol', '背景音乐音量', st.vol == null ? 0.6 : st.vol, ['小（关闭）', '大'], v => E.setBgmVol(v));
+      P.button('reset', 540, 905, 300, 84, '恢复初始状态', () => resetConfirm(), { size: 28 });
+      P.button('ok', 860, 905, 520, 84, '确认（保存修改）', () => {
+        if (quest && QUEST[quest.i] && QUEST[quest.i].k === 'set' && SET_ROWS.some(r => !(quest.setTouched || {})[r[0]])) { E.toast('还有没点过的一行。请跟着橙色标记点一下'); return; }
+        E.save(); closeAll(); E.toast('设置已保存'); qev('set');
+      }, { kind: 'primary', size: 34, voice: ['确认', '保存'] });
     }, 'front', 'settings');
   }
   function resetConfirm() {
@@ -2393,7 +2410,7 @@ export function startGame(E) {
   }
   // ================= 처음 안내 (따라 하며 배우기) =================
   const QUEST = [
-    { k: 'set', title: '看看设置', text: '先打开设置看看。这里可以调整走路速度、花的生长速度、白天和夜晚、背景音乐和语音提示。看完以后点下面的“确认”。', btn: '打开设置', go: () => settings() },
+    { k: 'set', title: '看看设置', text: '先打开设置看看。花园时间（白天和夜晚）、语音提示、走路速度、背景音乐音量，每一行都亲手点一下，最后点“确认”保存。', btn: '打开设置', go: () => settings() },
     { k: 'flash', title: '试试闪光找花', text: '在训练空间里玩一次“闪光找花”。这是记住刚出现的花在哪里的训练。', btn: '打开训练空间', go: () => trainingArea() },
     { k: 'shopT', title: '试试记忆花店训练', text: '这次试试训练空间里的“记忆花店”。先记住要买的东西，再到花店里挑出来。', btn: '打开训练空间', go: () => trainingArea() },
     { k: 'plant', title: '种下种子', text: '我们来亲手种一朵花。① 先点花园里的空圆圈 ② 再点“查看保管箱” ③ 拿出种子放到空圆圈上 ④ 最后点“种下”。', btn: '去花园', go: () => guideTo('garden') },
@@ -2407,6 +2424,7 @@ export function startGame(E) {
     { k: 'mail', title: '信箱', text: '最后打开信箱，按家人花的心愿送一束花吧。', btn: '去信箱', go: () => guideTo('mail') }
   ];
   const NEED_STEPS = ['water', 'fert', 'sun'];
+  const SET_ROWS = [['night', '在“花园时间”里点“白天”或“夜晚”'], ['tts', '在“语音提示”里点“开”或“关”'], ['walk', '在“走路速度”的线上点一下，调到你喜欢的快慢'], ['vol', '在“背景音乐音量”的线上点一下，调好声音大小']];
   let quest = null;
   E.toastDy = () => guideCard && guideCard.visible ? 0.22 : -0.42;
   const _tu = new THREE.Vector3(), _tn = new THREE.Vector3();
@@ -2567,7 +2585,11 @@ export function startGame(E) {
     }
     if (c === 'garden-choose') return k === 'plant' ? ['inv', '按“查看保管箱”，拿出种子'] : ['x', '请按关闭按钮'];
     if (c === 'garden-confirm') return ['yes', '请按“种”'];
-    if (c === 'settings') return k === 'set' ? ['ok', '看完设置内容后，点“确认”'] : ['ok', '按“确认”就会关闭设置画面'];
+    if (c === 'settings') {
+      if (k !== 'set') return ['ok', '按“确认”就会关闭设置画面'];
+      const r = SET_ROWS.find(r => !(quest.setTouched || {})[r[0]]);
+      return r ? [h => h.id === r[0] || h.id === r[0] + '1', r[1]] : ['ok', '都试过了！请点“确认（保存修改）”'];
+    }
     if (c === 'teaEntry' && k === 'tea') return ['join0', '按“参加”进入聊天'];
     if (c === 'teaChat' && k === 'tea') return ['end', '聊一聊以后，按“结束”'];
     if (c === 'shopBuy' && k === 'buy') return Object.keys(cart).length ? ['cart', '请按“查看购物车”'] : [h => ITEMS[h.id] && h.id.startsWith('seed_'), '点想买的东西，把它放进购物车'];
