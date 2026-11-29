@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=36';
-import { loadState, saveState } from './data.js?v=36';
-import { startGame } from './game.js?v=36';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=37';
+import { loadState, saveState } from './data.js?v=37';
+import { startGame } from './game.js?v=37';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -70,6 +70,8 @@ E.setNight = on => {
     stars.position.copy(E._sky.sky.position); stars.renderOrder = -1; scene.add(stars);
   }
   stars.visible = !!on;
+  if (on && !fireflies) buildFireflies();
+  if (fireflies) fireflies.visible = !!on;
   E._sky.sky.material.map = on ? nightSky : E._sky.day; E._sky.sky.material.needsUpdate = true;
   scene.background = new THREE.Color(on ? '#16244c' : '#bfe3f7');
   hemi.intensity = on ? 0.55 : 1.6; hemi.color.set(on ? 0x9fb4ff : 0xfffbea);
@@ -77,6 +79,64 @@ E.setNight = on => {
   basicMats.forEach(m => m.color.copy(on ? nightTint : new THREE.Color(1, 1, 1)));
   if (E._cloudMat) E._cloudMat.color.set(on ? 0x5a6688 : 0xffffff);
 };
+
+// ---------- 밤: 꽃 주변의 반딧불이 (조금만) ----------
+let fireflies = null, ffBase = null, ffSeed = null;
+E._plantRoots = [];
+function buildFireflies() {
+  const cand = [];
+  const v = new THREE.Vector3();
+  E._plantRoots.forEach(r => r.traverse(o => {
+    if (!o.isMesh) return;
+    const P = o.geometry.attributes.position; o.updateWorldMatrix(true, false);
+    for (let k = 0; k < 6; k++) { v.fromBufferAttribute(P, Math.floor(Math.random() * P.count)).applyMatrix4(o.matrixWorld); if (v.y > 0.15 && v.y < 1.4) cand.push(v.clone()); }
+  }));
+  // 내 정원 꽃밭 위에도 몇 마리
+  const ex = (E._ffExtra || []).filter((_, i) => i % 2 === 0).map(p => p.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.3, 0, (Math.random() - 0.5) * 0.3)));
+  const N = Math.min(40, cand.length);
+  ffBase = new Float32Array(N * 3); ffSeed = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const c = cand.splice(Math.floor(Math.random() * cand.length), 1)[0];
+    ffBase.set([c.x, c.y + 0.25 + Math.random() * 0.35, c.z], i * 3);
+    ffSeed.set([Math.random() * 6.28, 0.4 + Math.random() * 0.5, Math.random() * 6.28], i * 3);
+  }
+  if (ex.length) {
+    const b2 = new Float32Array((N + ex.length) * 3), s2 = new Float32Array((N + ex.length) * 3);
+    b2.set(ffBase); s2.set(ffSeed);
+    ex.forEach((p, k) => { b2.set([p.x, p.y + Math.random() * 0.3, p.z], (N + k) * 3); s2.set([Math.random() * 6.28, 0.4 + Math.random() * 0.5, Math.random() * 6.28], (N + k) * 3); });
+    ffBase = b2; ffSeed = s2;
+  }
+  const NT = ffBase.length / 3;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(ffBase.slice(), 3));
+  g.setAttribute('a', new THREE.BufferAttribute(new Float32Array(NT).fill(1), 1));
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,220,1)'); gr.addColorStop(0.18, 'rgba(240,255,140,0.95)'); gr.addColorStop(0.45, 'rgba(200,255,90,0.35)'); gr.addColorStop(1, 'rgba(180,255,80,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: tex }, scale: { value: 1 } },
+    vertexShader: 'attribute float a; varying float vA; uniform float scale; void main(){ vA = a; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = scale * 0.17 * (0.6 + 0.4 * a) / -mv.z; gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform sampler2D map; varying float vA; void main(){ vec4 c = texture2D(map, gl_PointCoord); gl_FragColor = vec4(c.rgb, c.a * vA); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  fireflies = new THREE.Points(g, mat); fireflies.frustumCulled = false; fireflies.renderOrder = 5;
+  scene.add(fireflies);
+}
+function fireflyFrame(t) {
+  if (!fireflies || !fireflies.visible) return;
+  fireflies.visible = !E.inMR();
+  const P = fireflies.geometry.attributes.position, A = fireflies.geometry.attributes.a, n = A.count;
+  for (let i = 0; i < n; i++) {
+    const s0 = ffSeed[i * 3], sp = ffSeed[i * 3 + 1], s2 = ffSeed[i * 3 + 2], u = t * sp;
+    P.setXYZ(i, ffBase[i * 3] + Math.sin(u + s0) * 0.22, ffBase[i * 3 + 1] + Math.sin(u * 1.7 + s2) * 0.08, ffBase[i * 3 + 2] + Math.cos(u * 0.8 + s0) * 0.22);
+    const b = Math.sin(t * (1.2 + sp) + s2); A.setX(i, b > 0.2 ? 0.35 + 0.65 * (b - 0.2) / 0.8 : 0.08);
+  }
+  P.needsUpdate = true; A.needsUpdate = true;
+  const h = renderer.xr.isPresenting ? 1600 : renderer.domElement.height;
+  fireflies.material.uniforms.scale.value = h / (2 * Math.tan(THREE.MathUtils.degToRad((renderer.xr.isPresenting ? 90 : camera.fov) / 2)));
+}
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
@@ -647,6 +707,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   cloudRing.rotation.y += dt * 0.004;
   const now = performance.now();
+  fireflyFrame(now / 1000);
   const list = interactiveList();
   for (const p of pointers) updatePointer(p, list);
   // 순간 이동 표시
@@ -889,7 +950,7 @@ function buildClouds(root) {
 
 // ---------- 고화질 구운 텍스처: 색(albedo) × 빛(lightmap) ----------
 const BAKE_SETS = 4;
-const ASSET_V = 12; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
+const ASSET_V = 13; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
 async function loadBakedMaterials() {
   let info = null;
   try { info = await fetch(`models/bake/bake.json?v=${ASSET_V}`).then(r => r.json()); } catch (e) { return {}; }
@@ -973,14 +1034,15 @@ async function boot() {
           for (let i = 0; i < n; i++) { const r = arr[i * sz], g = arr[i * sz + 1], b = arr[i * sz + 2]; const l = 0.3 * r + 0.59 * g + 0.11 * b; if (l > 0.35) { br[0] += r; br[1] += g; br[2] += b; cnt++; } }
           if (cnt) { br = br.map(v => v / cnt);
             for (let i = 0; i < n; i++) { const r = arr[i * sz], g = arr[i * sz + 1], b = arr[i * sz + 2]; const l = 0.3 * r + 0.59 * g + 0.11 * b;
-              const k = Math.min(1, Math.max(0, (0.42 - l) / 0.42)) * 0.7;
-              arr[i * sz] = r + (br[0] * 0.72 - r) * k; arr[i * sz + 1] = g + (br[1] * 0.72 - g) * k; arr[i * sz + 2] = b + (br[2] * 0.72 - b) * k; }
+              const k = Math.min(1, Math.max(0, (0.55 - l) / 0.55)) * 0.92;
+              arr[i * sz] = r + (br[0] * 0.82 - r) * k; arr[i * sz + 1] = g + (br[1] * 0.82 - g) * k; arr[i * sz + 2] = b + (br[2] * 0.82 - b) * k; }
             ca.needsUpdate = true; }
         }
       }
       o.matrixAutoUpdate = false; o.updateMatrix();
     });
     if (name === 'clouds') buildClouds(root); else scene.add(root);
+    if (name.startsWith('plants_')) E._plantRoots.push(root);
   }
   E.growthScene = results.growth.scene;
   E.growthScene.updateMatrixWorld(true);
