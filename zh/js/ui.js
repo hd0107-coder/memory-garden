@@ -241,6 +241,7 @@ export class Panel {
         ];
         const free = ([, x, y]) => x >= 4 && y >= 4 && x + tw <= this.W - 4 && y + th <= this.H - 4 &&
           !this.hits.some(o => o !== g && x < o.x + o.w && x + tw > o.x && y < o.y + o.h && y + th > o.y);
+        if (this.guideSide) { const k = cands.findIndex(c => c[0] === this.guideSide); if (k > 0) cands.unshift(cands.splice(k, 1)[0]); }
         const [side, bx, by] = cands.find(free) || cands[0];
         ctx.fillStyle = '#f08c1e';
         ctx.beginPath(); ctx.roundRect(bx, by, tw, th, th / 2); ctx.fill();

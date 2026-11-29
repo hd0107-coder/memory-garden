@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=39';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=39';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=40';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=40';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -2166,6 +2166,7 @@ export function startGame(E) {
       P.button('reset', 540, 905, 300, 84, '처음 상태로', () => resetConfirm(), { size: 28 });
       P.button('ok', 860, 905, 520, 84, '확인 (바꾼 내용 저장)', () => {
         if (quest && QUEST[quest.i] && QUEST[quest.i].k === 'set' && SET_ROWS.some(r => !(quest.setTouched || {})[r[0]])) { E.toast('아직 눌러 보지 않은 줄이 있어요. 주황색 표시를 따라 눌러 보세요'); return; }
+        if (quest && QUEST[quest.i] && QUEST[quest.i].k === 'set' && st.night) { E.toast('먼저 “낮”을 눌러 정원을 다시 밝게 해 주세요'); return; }
         E.save(); closeAll(); E.toast('설정을 저장했어요'); qev('set');
       }, { kind: 'primary', size: 34, voice: ['확인', '저장'] });
     }, 'front', 'settings');
@@ -2442,6 +2443,8 @@ export function startGame(E) {
   };
   const guideCard = new Panel(1200, 330, 1.0, { renderOrder: 70 });
   E.addPanel(guideCard);
+  // 안내 카드의 초록 버튼도 주황색 표시로 알려 주기
+  guideCard.guideId = 'go'; guideCard.guideText = '여기를 누르세요'; guideCard.guideSide = 'left';
   guideCard.show(false);
   // 안내 동안 쓸 물건과 꽃 코인을 넉넉히 채워 두고, 끝나면 원래대로 돌려 놓음
   function questSupply() {
@@ -2505,9 +2508,9 @@ export function startGame(E) {
       P.text(`처음 안내 ${quest.i + 1} / ${QUEST.length}`, 175, 62, { size: 28, weight: 700, color: '#fff' });
       P.text(q.title, 340, 62, { size: 44, weight: 700, align: 'left' });
       P.text(q.text, 600, 160, { size: 32, color: C.ink, maxW: 1100 });
-      P.button('go', 330, 222, 480, 84, q.btn, () => { quest.cardOn = false; guideCard.show(false); q.go(); }, { kind: 'primary', size: 34, voice: [q.btn] });
+      P.button('go', 420, 222, 450, 84, q.btn, () => { quest.cardOn = false; guideCard.show(false); q.go(); }, { kind: 'primary', size: 34, voice: [q.btn] });
       P.roundBtn('hide', 1130, 60, 34, 'close', () => { quest.cardOn = false; guideCard.show(false); }, ['닫기']);
-      P.button('stop', 850, 222, 300, 84, '안내 그만하기', () => questStop(), { size: 30, voice: ['안내 그만'] });
+      P.button('stop', 895, 222, 260, 84, '안내 그만하기', () => questStop(), { size: 30, voice: ['안내 그만'] });
     });
     quest.cardOn = true; quest.cardSeen = false;
     if (!main.visible) { guideCard.show(true); placeGuide(true); quest.cardSeen = true; if (speak) E.say(q.title + '. ' + q.text); }
@@ -2588,7 +2591,9 @@ export function startGame(E) {
     if (c === 'settings') {
       if (k !== 'set') return ['ok', '“확인”을 누르면 설정 화면이 닫혀요'];
       const r = SET_ROWS.find(r => !(quest.setTouched || {})[r[0]]);
-      return r ? [h => h.id === r[0] || h.id === r[0] + '1', r[1]] : ['ok', '모두 해 봤어요! “확인 (바꾼 내용 저장)”을 누르세요'];
+      if (r) return [h => h.id === r[0] || h.id === r[0] + '1', r[1]];
+      if (S.settings.night) return ['night0', '확인을 누르기 전에 다시 “낮”을 눌러 주세요'];
+      return ['ok', '모두 해 봤어요! “확인 (바꾼 내용 저장)”을 누르세요'];
     }
     if (c === 'teaEntry' && k === 'tea') return ['join0', '“참여하기”를 눌러 대화에 들어가세요'];
     if (c === 'teaChat' && k === 'tea') return ['end', '이야기를 나눠 본 다음 “끝내기”를 누르세요'];
@@ -2643,6 +2648,7 @@ export function startGame(E) {
     if (key !== qhKey) {
       qhKey = key;
       main.guideId = h ? h[0] : null; main.guideText = h && h[0] ? PRESS : '';
+      main.guideSide = current === 'settings' ? 'left' : null;
       main.refresh();
       setHintBar(h ? h[1] : ''); if (h) E.say(h[1]);
     }
@@ -2655,6 +2661,7 @@ export function startGame(E) {
       if (want !== !!t.guideId) { t.guideId = want ? 't' : null; t.guidePad = -16; t.guideText = ''; t.refresh(); }
       else if (want && now - qhT > 110) t.refresh();
     });
+    if (guideCard.visible && now - (guideCard._pt || 0) > 120) { guideCard._pt = now; guideCard.refresh(); }
     if ((main.guideId || gardenBar.guideId) && now - qhT > 120) { qhT = now; if (main.guideId) main.refresh(); if (gardenBar.guideId) gardenBar.refresh(); }
     // 정원: 보관함 버튼 · 빈 자리 · 꽃 위 표시를 직접 가리키기
     const k = quest && QUEST[quest.i] ? QUEST[quest.i].k : null;
