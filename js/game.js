@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=45';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=45';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=46';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=46';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -144,7 +144,7 @@ export function startGame(E) {
       P.text(msg, W / 2, 101, { size: 48, weight: 700 });
       P.roundBtn('close', W - 90, 92, 46, 'close', () => closeAll(), ['닫기']);
       // 사용 방법: 동그란 아이콘
-      P.circle(1640, 96, 50, 'rgba(255,255,255,0.85)', 'rgba(255,255,255,1)', 4); P.text('?', 1640, 100, { size: 64, weight: 800, color: C.green }); P.text('사용 방법', 1640, 172, { size: 24, color: C.sub, weight: 700 });
+      P.circle(1640, 96, 50, 'rgba(255,255,255,0.85)', 'rgba(255,255,255,1)', 4); drawGlyph(P.ctx, 'help', 1640, 96, 68); P.text('사용 방법', 1640, 172, { size: 24, color: C.sub, weight: 700 });
       P.hit('help', 1585, 41, 110, 150, () => tutorial(0), { voice: ['사용 방법', '도움말', '설명'] });
       P.glass(90, 380, 1740, 300, 60, 'rgba(255,255,255,0.35)');
       const items = [
@@ -1630,7 +1630,7 @@ export function startGame(E) {
           ctx.save(); ctx.globalAlpha = s.readyAt ? 0.9 : 0.35; ctx.fillStyle = C.green; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.restore(); drawGlyph(ctx, 'check', cx, cy, 30);
         }
         if (k === 'bloom') { ctx.fillStyle = C.green; ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.fill(); drawGlyph(ctx, 'check', cx, cy, 52); }
-        if (k === 'sleep') { ctx.fillStyle = '#e8ebf6'; ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.fill(); drawGlyph(ctx, 'sleep', cx, cy, 60); }
+        if (k === 'sleep') { ctx.fillStyle = '#e8ebf6'; ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.fill(); drawGlyph(ctx, 'sleep', cx, cy, 52); }
       });
     });
   }
@@ -1773,7 +1773,7 @@ export function startGame(E) {
       P.glass(460, 160, 1000, 760, 60);
       P.roundBtn('x', 1400, 220, 40, 'close', () => closePopup(), ['닫기']);
       P.circle(W / 2, 320, 110, '#eef4e8');
-      if (s.stage === 0) P.icon('seeds', W / 2, 320, 150); else if (s.stage === 1) drawGlyph(P.ctx, 'sprout', W / 2, 320, 150); else P.icon(s.stage === 2 && s.type === 'tulip' ? 'tulip_bud' : f.icon, W / 2, 320, 170);
+      if (s.stage === 0) P.icon('seeds', W / 2, 320, 150); else if (s.stage === 1) P.icon('seedling', W / 2, 320, 150); else P.icon(s.stage === 2 && s.type === 'tulip' ? 'tulip_bud' : f.icon, W / 2, 320, 170);
       P.text(`${f.name} · ${STAGE_NAMES[s.stage]}`, W / 2, 490, { size: 54, weight: 700 });
       P.text(stTxt, W / 2, 560, { size: 34, color: nk.length && s.stage < 3 ? '#c27a12' : C.sub, maxW: 900 });
       // 단계 표시

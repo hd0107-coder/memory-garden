@@ -67,123 +67,51 @@ function rr(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// 손으로 그리는 작은 아이콘 (Figma 에셋에 없는 것)
-export function drawGlyph(ctx, name, cx, cy, s) {
+// 선 아이콘 (모두 같은 모양: 24칸 격자, 둥근 선 끝, 같은 굵기)
+// 색은 두 가지: 밝은 바탕 위에서는 짙은 초록, 색 동그라미 위에서는 흰색
+const GLINE = '#3f5e37';
+const GL = {
+  back: ['M19 12H5M11 6l-6 6 6 6'],
+  exit: ['M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M15 12H4M8.5 7.5 4 12l4.5 4.5'],
+  close: ['M6.5 6.5l11 11M17.5 6.5l-11 11'],
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+  menu: ['M4 6.5h16M4 12h16M4 17.5h16'],
+  water: ['M12 3.5c3.6 4.3 6 7.4 6 10.4a6 6 0 0 1-12 0c0-3 2.4-6.1 6-10.4z'],
+  sun: ['M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6'],
+  bug: ['M9 8a3 3 0 0 1 6 0M8 9.5h8v5a4 4 0 0 1-8 0zM12 9.5v9M8 12.5H4.5M16 12.5h3.5M8 16l-3 2M16 16l3 2M8.5 9.5 5.5 7.5M15.5 9.5l3-2M10 5.5 8.5 3.5M14 5.5l1.5-2'],
+  lock: ['M7 11h10a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 17 20H7a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 7 11zM8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  mic: ['M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20'],
+  micOn: ['M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20'],
+  micOff: ['M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20', 'M4.5 4.5l15 15'],
+  gear: ['M4 7h16M4 12h16M4 17h16', 'M15 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM9 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM13 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'],
+  box: ['M4 5h16v4H4zM5.5 9v9.5A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4'],
+  coin: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z'],
+  help: ['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 0 1 4.9.6c0 1.7-2.4 2.1-2.4 3.6M12 16.8v.2'],
+  guide: ['M7 4.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM9.5 3h5v3h-5zM8.3 11.2l1.4 1.4 2.4-2.6M14 11h2.2M8.3 16.2l1.4 1.4 2.4-2.6M14 16h2.2'],
+  vr: ['M3.4 8.6c0-1.3 1-2.3 2.3-2.3h12.6c1.3 0 2.3 1 2.3 2.3v5.6c0 1.3-1 2.3-2.3 2.3h-3.1c-.7 0-1.4-.4-1.7-1.1l-.7-1.4c-.4-.8-1.4-.8-1.8 0l-.7 1.4c-.3.7-1 1.1-1.7 1.1H5.7c-1.3 0-2.3-1-2.3-2.3zM8.2 10.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM15.8 10.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z'],
+  sleep: ['M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z'],
+  butterfly: ['M12 8.5v10M12 10.5C9.5 6 4 5 4 9c0 3 3.5 4 8 2.5M12 10.5c2.5-4.5 8-5.5 8-1.5 0 3-3.5 4-8 2.5M12 13c-2 1-5 2.2-5 4.2 0 2 3 2.3 5-1.2M12 13c2 1 5 2.2 5 4.2 0 2-3 2.3-5-1.2M12 8.5l-1.5-3M12 8.5l1.5-3']
+};
+GL.hud_menu = GL.menu; GL.hud_vr = GL.vr; GL.hud_guide = GL.guide;
+const GL_WHITE = new Set(['check', 'lock', 'mic', 'sun', 'bug', 'water', 'hud_menu', 'hud_vr', 'hud_guide']);
+const GL_COLOR = { coin: C.goldDark, sleep: '#6f7bb0', butterfly: '#c9677f' };
+const GL_FILL = { coin: C.gold };
+const _p2d = {};
+const path2d = d => _p2d[d] || (_p2d[d] = new Path2D(d));
+export function drawGlyph(ctx, name, cx, cy, s, color) {
+  const g = GL[name];
+  if (!g) return;
   ctx.save();
   ctx.translate(cx, cy);
-  const k = s / 100;
-  ctx.scale(k, k);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  if (name === 'sprout') {
-    ctx.strokeStyle = '#5e8f45'; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(0, 38); ctx.quadraticCurveTo(-2, 10, 0, -6); ctx.stroke();
-    ctx.fillStyle = '#7fb85e';
-    ctx.beginPath(); ctx.ellipse(-20, -14, 22, 11, -0.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(20, -18, 22, 11, 0.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#8a5a3b'; ctx.beginPath(); ctx.ellipse(0, 40, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
-  } else if (name === 'ribbon') {
-    ctx.fillStyle = '#f3c84b';
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-30, -35, -48, -5, -28, 8); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(30, -35, 48, -5, 28, 8); ctx.closePath(); ctx.fill();
-    ctx.fillRect(-18, 2, 10, 38); ctx.fillRect(8, 2, 10, 38);
-    ctx.fillStyle = '#e0a92c'; ctx.beginPath(); ctx.arc(0, 2, 9, 0, Math.PI * 2); ctx.fill();
-  } else if (name === 'wrap') {
-    ctx.fillStyle = '#f4d9e0'; ctx.strokeStyle = '#d9a8b6'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(-36, -34); ctx.lineTo(36, -34); ctx.lineTo(14, 40); ctx.lineTo(-14, 40); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-20, -20); ctx.lineTo(20, -20); ctx.stroke();
-  } else if (name === 'water') {
-    ctx.fillStyle = '#5a9bd8';
-    ctx.beginPath(); ctx.moveTo(0, -38); ctx.bezierCurveTo(30, 0, 30, 36, 0, 36); ctx.bezierCurveTo(-30, 36, -30, 0, 0, -38); ctx.fill();
-  } else if (name === 'check') {
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 14;
-    ctx.beginPath(); ctx.moveTo(-30, 2); ctx.lineTo(-8, 24); ctx.lineTo(32, -20); ctx.stroke();
-  } else if (name === 'coin') {
-    ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = C.goldDark; ctx.lineWidth = 6; ctx.stroke();
-  } else if (name === 'back') {
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 9;
-    ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(-30, 0); ctx.moveTo(-8, -22); ctx.lineTo(-30, 0); ctx.lineTo(-8, 22); ctx.stroke();
-  } else if (name === 'exit') {
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(6, -30); ctx.lineTo(30, -30); ctx.lineTo(30, 30); ctx.lineTo(6, 30); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-32, 0); ctx.moveTo(-16, -16); ctx.lineTo(-32, 0); ctx.lineTo(-16, 16); ctx.stroke();
-  } else if (name === 'close') {
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 9;
-    ctx.beginPath(); ctx.moveTo(-22, -22); ctx.lineTo(22, 22); ctx.moveTo(22, -22); ctx.lineTo(-22, 22); ctx.stroke();
-  } else if (name === 'mic') {
-    ctx.fillStyle = '#ffffff';
-    rr(ctx, -14, -36, 28, 48, 14); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.arc(0, 0, 26, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(0, 40); ctx.stroke();
-  } else if (name === 'sun') {
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 24, Math.sin(a) * 24); ctx.lineTo(Math.cos(a) * 36, Math.sin(a) * 36); ctx.stroke(); }
-  } else if (name === 'bug') {
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 6, 18, 24, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(0, -22, 11, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    [[-1, -6], [-1, 6], [-1, 18], [1, -6], [1, 6], [1, 18]].forEach(([sx, y]) => { ctx.beginPath(); ctx.moveTo(sx * 16, y); ctx.lineTo(sx * 32, y - 8); ctx.stroke(); });
-    ctx.beginPath(); ctx.moveTo(-5, -30); ctx.lineTo(-12, -40); ctx.moveTo(5, -30); ctx.lineTo(12, -40); ctx.stroke();
-    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, 30); ctx.stroke();
-  } else if (name === 'micOn' || name === 'micOff') {
-    ctx.fillStyle = C.ink; rr(ctx, -12, -34, 24, 44, 12); ctx.fill();
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(0, -4, 22, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(0, 32); ctx.stroke();
-    if (name === 'micOff') { ctx.strokeStyle = C.danger; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-28, -34); ctx.lineTo(28, 34); ctx.stroke(); }
-  } else if (name === 'lock') {
-    ctx.fillStyle = '#ffffff';
-    rr(ctx, -18, -4, 36, 30, 6); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.arc(0, -6, 12, Math.PI, 0); ctx.stroke();
-  } else if (name === 'box') {
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 7;
-    rr(ctx, -30, -24, 60, 16, 4); ctx.stroke();
-    rr(ctx, -26, -8, 52, 34, 4); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-10, 6); ctx.lineTo(10, 6); ctx.stroke();
-  } else if (name === 'sleep') {
-    ctx.fillStyle = '#7a86b8'; ctx.font = `700 46px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('z', -10, 8); ctx.font = `700 30px ${FONT}`; ctx.fillText('z', 18, -16);
-  } else if (name === 'butterfly') {
-    ctx.fillStyle = '#f2a7b8';
-    ctx.beginPath(); ctx.ellipse(-24, -16, 26, 20, -0.5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(24, -16, 26, 20, 0.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f6cf6b';
-    ctx.beginPath(); ctx.ellipse(-18, 16, 16, 14, 0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(18, 16, 16, 14, -0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#5a4a3a'; ctx.beginPath(); ctx.ellipse(0, 0, 6, 26, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#5a4a3a'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-2, -24); ctx.quadraticCurveTo(-10, -40, -18, -42); ctx.moveTo(2, -24); ctx.quadraticCurveTo(10, -40, 18, -42); ctx.stroke();
-  } else if (name === 'gear') {
-    ctx.strokeStyle = '#5e8a50'; ctx.lineWidth = 8;
-    [-18, 0, 18].forEach((y, k) => {
-      ctx.beginPath(); ctx.moveTo(-36, y); ctx.lineTo(36, y); ctx.stroke();
-      const x = [12, -14, 4][k];
-      ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
-    });
-  } else if (name === 'hud_menu' || name === 'hud_vr' || name === 'hud_guide') {
-    ctx.scale(100 / 24, 100 / 24); ctx.translate(-12, -12);
-    ctx.strokeStyle = '#ffffff'; ctx.fillStyle = '#ffffff'; ctx.lineWidth = 2.3;
-    ctx.shadowColor = 'rgba(30,40,25,0.5)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 0.6;
-    if (name === 'hud_menu') { ctx.beginPath(); ctx.moveTo(4, 6.5); ctx.lineTo(20, 6.5); ctx.moveTo(4, 12); ctx.lineTo(20, 12); ctx.moveTo(4, 17.5); ctx.lineTo(20, 17.5); ctx.stroke(); }
-    else if (name === 'hud_vr') { ctx.stroke(new Path2D('M3.4 8.6c0-1.3 1-2.3 2.3-2.3h12.6c1.3 0 2.3 1 2.3 2.3v5.6c0 1.3-1 2.3-2.3 2.3h-3.1c-.7 0-1.4-.4-1.7-1.1l-.7-1.4c-.4-.8-1.4-.8-1.8 0l-.7 1.4c-.3.7-1 1.1-1.7 1.1H5.7c-1.3 0-2.3-1-2.3-2.3z')); ctx.beginPath(); ctx.arc(8.2, 11.4, 1.6, 0, Math.PI * 2); ctx.arc(15.8, 11.4, 1.6, 0, Math.PI * 2); ctx.fill(); }
-    else { rr(ctx, 5, 4.5, 14, 17, 2.6); ctx.stroke(); ctx.fillRect(9.5, 3, 5, 3); ctx.stroke(new Path2D('M8.3 11.2l1.4 1.4 2.4-2.6M14 11h2.2M8.3 16.2l1.4 1.4 2.4-2.6M14 16h2.2')); }
-  } else if (name === 'menu') {
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 9;
-    [-22, 0, 22].forEach(y => { ctx.beginPath(); ctx.moveTo(-32, y); ctx.lineTo(32, y); ctx.stroke(); });
-  } else if (name === 'guide') {
-    ctx.strokeStyle = '#5e8a50'; ctx.lineWidth = 7;
-    rr(ctx, -28, -32, 56, 70, 10); ctx.stroke();
-    ctx.fillStyle = '#5e8a50'; rr(ctx, -14, -42, 28, 16, 6); ctx.fill();
-    ctx.lineWidth = 6;
-    [-8, 16].forEach(y => { ctx.beginPath(); ctx.moveTo(-17, y); ctx.lineTo(-11, y + 6); ctx.lineTo(-1, y - 5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(16, y); ctx.stroke(); });
-  } else if (name === 'scissors') {
-    ctx.strokeStyle = '#d07a6a'; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.arc(-16, 22, 12, 0, Math.PI * 2); ctx.arc(16, 22, 12, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = '#8a8a8a'; ctx.beginPath(); ctx.moveTo(-8, 12); ctx.lineTo(18, -36); ctx.moveTo(8, 12); ctx.lineTo(-18, -36); ctx.stroke();
-  }
+  ctx.scale(s / 24, s / 24); ctx.translate(-12, -12);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.2;
+  const col = color || GL_COLOR[name] || (GL_WHITE.has(name) ? '#ffffff' : GLINE);
+  if (name.startsWith('hud_')) { ctx.shadowColor = 'rgba(30,40,25,0.5)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 0.6; }
+  if (GL_FILL[name]) { ctx.fillStyle = GL_FILL[name]; ctx.fill(path2d(g[0].split('zM')[0] + 'z')); }
+  ctx.strokeStyle = col;
+  ctx.stroke(path2d(g[0]));
+  if (name === 'gear') { ctx.fillStyle = '#ffffff'; ctx.fill(path2d(g[1])); }
+  if (g[1]) { ctx.strokeStyle = name === 'micOff' ? C.danger : col; ctx.stroke(path2d(g[1])); }
   ctx.restore();
 }
 
