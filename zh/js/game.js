@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=41';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=41';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=42';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=42';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -2750,12 +2750,10 @@ export function startGame(E) {
   function paintHud() {
     vrHud.setView(P => {
       P.glass(4, 4, 1292, 162, 80, 'rgba(255,255,255,0.5)');
-      P.button('menu', 30, 30, 300, 110, '菜单', () => E.onMenuButton && E.onMenuButton(), { size: 40, voice: [] });
-      P.button('talk', 350, 30, 400, 110, E.listening ? '正在说话 · 再按一次结束' : '说话', () => { if (E.listening) E.voiceStop(); else E.voiceStart(); setTimeout(paintHud, 50); }, { kind: E.listening ? 'primary' : 'secondary', size: E.listening ? 30 : 40, voice: [] });
-      P.button('exit', 770, 30, 300, 110, '退出 VR', () => E.exitXR && E.exitXR(), { size: 36, voice: [] });
-      P.rect(1100, 30, 170, 110, 55, 'rgba(255,255,255,0.32)', 'rgba(255,255,255,0.95)', 3);
-      P.icon('guide', 1185, 85, 92);
-      P.hit('guide', 1100, 30, 170, 110, () => E.onGuideButton && E.onGuideButton(), { voice: [] });
+      P.button('menu', 30, 30, 110, 110, '', () => E.onMenuButton && E.onMenuButton(), { voice: [] }); P.icon('menu', 85, 85, 80);
+      P.button('exit', 160, 30, 110, 110, '', () => E.exitXR && E.exitXR(), { voice: [] }); P.icon('exit', 215, 85, 76);
+      P.button('guide', 290, 30, 110, 110, '', () => E.onGuideButton && E.onGuideButton(), { voice: [] }); P.icon('guide', 345, 85, 92);
+      P.button('talk', 430, 30, 840, 110, E.listening ? '正在说话 · 再按一次结束' : '说话', () => { if (E.listening) E.voiceStop(); else E.voiceStart(); setTimeout(paintHud, 50); }, { kind: E.listening ? 'primary' : 'secondary', size: 40, voice: [] });
     });
   }
   paintHud();

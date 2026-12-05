@@ -163,6 +163,9 @@ export function drawGlyph(ctx, name, cx, cy, s) {
       const x = [12, -14, 4][k];
       ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
     });
+  } else if (name === 'menu') {
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 9;
+    [-22, 0, 22].forEach(y => { ctx.beginPath(); ctx.moveTo(-32, y); ctx.lineTo(32, y); ctx.stroke(); });
   } else if (name === 'guide') {
     ctx.strokeStyle = '#5e8a50'; ctx.lineWidth = 7;
     rr(ctx, -28, -32, 56, 70, 10); ctx.stroke();

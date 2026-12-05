@@ -29,11 +29,10 @@
   ul { padding-left: 22px; margin: 14px 0 0; } li { font-size: 17px; line-height: 1.7; color: #444; }
   #hud { position: fixed; left: 16px; right: 16px; bottom: 16px; display: flex; gap: 10px; justify-content: center; z-index: 5; pointer-events: none; }
   #hud button { pointer-events: auto; font: 700 18px "Noto Sans SC", sans-serif; padding: 12px 22px; border-radius: 999px; color: var(--ink);
-    border: 1.5px solid rgba(255,255,255,.75); background: rgba(255,255,255,.28); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+    border: 1.5px solid #ffffff; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
     box-shadow: 0 6px 20px rgba(40,60,30,.12); cursor: pointer; transition: background .15s; }
-  #hud button:hover { background: rgba(255,255,255,.5); }
-  #hud #guideBtn { width: 54px; height: 54px; padding: 0; border-radius: 50%; display: grid; place-items: center; align-self: center; }
-  #hud #guideBtn img { width: 42px; height: 42px; }
+  #hud button:hover { background: #ffffff; box-shadow: 0 6px 22px rgba(40,60,30,.2); }
+  #hud button.ico { width: 54px; height: 54px; padding: 0; border-radius: 50%; display: grid; place-items: center; align-self: center; }
   .ver { position: absolute; right: 22px; bottom: 14px; font-size: 13px; color: #9aa; }
   #mic.on { background: var(--green); color: #fff; }
   #toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.35); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1.5px solid rgba(255,255,255,.75); padding: 12px 26px; border-radius: 999px; font-size: 20px; font-weight: 600; opacity: 0; transition: opacity .3s; z-index: 6; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
@@ -46,14 +45,14 @@
 <div id="app"></div>
 <div id="toast"></div>
 <div id="hud">
-  <button id="menuBtn">菜单 (M)</button>
+  <button id="menuBtn" class="ico" title="菜单 (M)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2f3a2c" stroke-width="2.4" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  <button id="vrBtn2" class="ico" title="开始 VR"><svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="#2f3a2c" stroke-width="2.4" stroke-linejoin="round"><path d="M4.5 11.5c0-1.7 1.3-3 3-3h17c1.7 0 3 1.3 3 3v7.5c0 1.7-1.3 3-3 3h-4.2c-1 0-1.8-.6-2.2-1.4l-.9-1.9c-.5-1-1.9-1-2.4 0l-.9 1.9c-.4.8-1.2 1.4-2.2 1.4H7.5c-1.7 0-3-1.3-3-3z"/><circle cx="11" cy="15.2" r="2.2" fill="#2f3a2c" stroke="none"/><circle cx="21" cy="15.2" r="2.2" fill="#2f3a2c" stroke="none"/></svg></button>
+  <button id="guideBtn" class="ico" title="新手指南"><svg width="40" height="40" viewBox="-50 -50 100 100" fill="none" stroke="#5e8a50" stroke-linecap="round" stroke-linejoin="round" aria-label="新手指南"><rect x="-28" y="-32" width="56" height="70" rx="10" stroke-width="7"/><rect x="-14" y="-42" width="28" height="16" rx="6" fill="#5e8a50" stroke="none"/><path d="M-17 -8 L-11 -2 L-1 -13 M6 -8 L16 -8 M-17 16 L-11 22 L-1 11 M6 16 L16 16" stroke-width="6"/></svg></button>
   <button id="mic">按住说话 (V)</button>
-  <button id="vrBtn2">开始 VR</button>
-  <button id="guideBtn" title="新手指南"><svg width="40" height="40" viewBox="-50 -50 100 100" fill="none" stroke="#5e8a50" stroke-linecap="round" stroke-linejoin="round" aria-label="新手指南"><rect x="-28" y="-32" width="56" height="70" rx="10" stroke-width="7"/><rect x="-14" y="-42" width="28" height="16" rx="6" fill="#5e8a50" stroke="none"/><path d="M-17 -8 L-11 -2 L-1 -13 M6 -8 L16 -8 M-17 16 L-11 22 L-1 11 M6 16 L16 16" stroke-width="6"/></svg></button>
 </div>
 <div id="overlay">
   <div class="card">
-    <div class="ver">v40</div>
+    <div class="ver">v42</div>
     <a id="langLink" class="lang" href="./">한국어</a>
     <h1>记忆花园 <small>Memory Garden VR</small></h1>
     <p>在这里照料花园、做记忆训练，还可以和朋友们开茶话会。</p>
@@ -86,6 +85,6 @@ if (location.protocol === 'file:') {
   document.getElementById('loadtxt').innerHTML = '直接打开文件无法加载花园。<br>请用 GitHub Pages（https）地址或本地服务器（http://localhost）打开。<br>方法写在 README.txt 里。';
 }
 </script>
-<script type="module" src="zh/js/main.js?v=41"></script>
+<script type="module" src="zh/js/main.js?v=42"></script>
 </body>
 </html>
