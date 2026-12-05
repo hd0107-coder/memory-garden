@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=44';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=44';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=45';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=45';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -1432,7 +1432,7 @@ export function startGame(E) {
   const stageModels = {};
   const HEAD_CAPS = { Daisy_bloom_: { c: [60.9493, 0.861, -5.8023], n: [0.4843, 0.6782, -0.5527], r: 0.0732, d: 0.012 }, Daisy_bud_: { c: [60.4486, 0.6456, -5.8057], n: [0.2095, 0.7591, -0.6163], r: 0.0469, d: 0.0117 }, Sunflower_bloom_: { c: [60.9781, 1.3444, -6.8941], n: [0.0264, 0.5576, -0.8297], r: 0.0875, d: 0.021 }, Sunflower_bud_: { c: [60.4757, 1.0078, -6.8876], n: [-0.3456, 0.6703, -0.6567], r: 0.056, d: 0.0154 } };
   // 데이지: 꽃 얼굴을 꽃대 끝 방향에 맞춰 돌려서, 꽃대가 꽃 뒤 한가운데로 곧게 들어가게
-  const HEAD_ALIGN = { Daisy_bloom_: { tip: [60.948, 0.8605, -5.807], t: [0.0885, 0.9307, -0.3548], cc: [60.9697, 0.8897, -5.8256], n: [0.5359, 0.7204, -0.4403], a: 0.0409 }, Daisy_bud_: { tip: [60.4478, 0.6448, -5.8093], t: [0.0563, 0.8876, -0.4572], cc: [60.454, 0.6654, -5.8218], n: [0.2429, 0.8354, -0.493], a: 0.0249 }, Sunflower_bloom_: { tip: [60.978, 1.3382, -6.885], t: [-0.4164, 0.8227, -0.3869], cc: [60.9782, 1.3469, -6.8978], n: [0.0089, 0.5605, -0.8281], a: 0.0155 }, Sunflower_bud_: { tip: [60.4781, 1.0036, -6.8839], t: [-0.5273, 0.7256, -0.4421], cc: [60.4747, 1.0098, -6.8894], n: [-0.3629, 0.6629, -0.6549], a: 0.009 } };
+  const HEAD_ALIGN = { Daisy_bloom_: { tip: [60.948, 0.8605, -5.807], t: [0.0885, 0.9307, -0.3548], cc: [60.9697, 0.8897, -5.8256], n: [0.5359, 0.7204, -0.4403], a: 0.0409 }, Daisy_bud_: { tip: [60.4478, 0.6448, -5.8093], t: [0.0563, 0.8876, -0.4572], cc: [60.454, 0.6654, -5.8218], n: [0.2429, 0.8354, -0.493], a: 0.0249 }, Sunflower_bloom_: { tip: [60.978, 1.3382, -6.885], t: [-0.4164, 0.8227, -0.3869], cc: [60.9782, 1.3469, -6.8978], n: [0.0089, 0.5605, -0.8281], a: 0.0155 }, Sunflower_bud_: { tip: [60.4781, 1.0036, -6.8839], t: [-0.5273, 0.7256, -0.4421], cc: [60.4747, 1.0098, -6.8894], n: [-0.3629, 0.6629, -0.6549], a: 0.009 }, Tulip_bloom_: { tip: [60.9359, 0.7009, -4.9522], t: [-0.1816, 0.9581, 0.2213], cc: [60.9694, 0.6675, -5.0172], n: [0, 1, 0], a: -0.012 }, Tulip_bud_: { tip: [60.4315, 0.5072, -4.9501], t: [-0.2556, 0.9289, 0.268], cc: [60.4621, 0.4794, -5.012], n: [0, 1, 0], a: -0.012 } };
   const capMat = E.gradeMat(new THREE.MeshStandardMaterial({ color: 0x7f9f55, roughness: 0.85, side: THREE.DoubleSide }));
   {
     const groups = { seedling: 'Seedling_', tulip_bud: 'Tulip_bud_', tulip_bloom: 'Tulip_bloom_', daisy_bud: 'Daisy_bud_', daisy_bloom: 'Daisy_bloom_', sunflower_bud: 'Sunflower_bud_', sunflower_bloom: 'Sunflower_bloom_' };

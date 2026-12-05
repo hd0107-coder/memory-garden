@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=44';
-import { loadState, saveState } from './data.js?v=44';
-import { startGame } from './game.js?v=44';
-import { accountGate } from './account.js?v=44';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=45';
+import { loadState, saveState } from './data.js?v=45';
+import { startGame } from './game.js?v=45';
+import { accountGate } from './account.js?v=45';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
