@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=43';
-import { loadState, saveState } from './data.js?v=43';
-import { startGame } from './game.js?v=43';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=44';
+import { loadState, saveState } from './data.js?v=44';
+import { startGame } from './game.js?v=44';
+import { accountGate } from './account.js?v=44';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -13,6 +14,7 @@ const $ = id => document.getElementById(id);
 const E = window.MG = {};
 E.state = loadState();
 E.save = () => saveState(E.state);
+const acctReady = new Promise(r => accountGate(E, r));
 
 // ---------- 렌더러 / 장면 ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -1091,6 +1093,7 @@ async function boot() {
   E.growthScene = results.growth.scene;
   E.growthScene.updateMatrixWorld(true);
   $('loading').classList.add('hidden');
+  await acctReady;
   $('start').classList.remove('hidden');
   const xrOK = navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false);
   $('btnVR').disabled = !xrOK;

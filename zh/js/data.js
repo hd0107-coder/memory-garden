@@ -52,7 +52,10 @@ export function flashCfg(L) {
   return { cols, rows, n, show, limit, bfly: L >= 4 };
 }
 
-const KEY = 'memory_garden_zh_v1';
+const BASE_KEY = 'memory_garden_zh_v1';
+let KEY = BASE_KEY;
+// 계정마다 저장 칸을 따로 사용
+export function setUserKey(u) { KEY = u ? BASE_KEY + '__' + u : BASE_KEY; }
 export function todayStr(d = new Date()) {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }

@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=43';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=43';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=44';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=44';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -23,6 +23,14 @@ ZONES.mail.panel = [34.9 + 0.7071 * 1.9, -7.9 + 0.7071 * 1.9, 1.45];
 export function startGame(E) {
   const S = E.state;
   const log = (type, data = {}) => { S.log.push({ t: Date.now(), type, ...data }); if (S.log.length > 500) S.log.shift(); };
+  // 친구 정원 (연습판: 가상의 친구 세 명)
+  let visit = null;
+  const FRIENDS = [
+    { id: 'park', name: '박 할머니', short: '박', color: '#f6d9d4' },
+    { id: 'choi', name: '최 할아버지', short: '최', color: '#d6ead0' },
+    { id: 'lee', name: '이 할머니', short: '이', color: '#f3e6c4' }
+  ];
+  const STEAL_MAX = 2; // 친구 한 명의 정원에서 하루에 가져올 수 있는 꽃
   const flowerCount = () => Object.values(S.flowers).reduce((a, b) => a + b, 0);
   const inv = id => S.inv[id] || 0;
   const addInv = (id, n = 1) => { S.inv[id] = inv(id) + n; if (S.inv[id] <= 0) delete S.inv[id]; };
@@ -55,6 +63,22 @@ export function startGame(E) {
     return true;
   }
   if (loginBonus()) dailyMsg = '출석 보상으로 꽃 코인 200개를 받았어요';
+  // 하루에 한 번: 친구가 내 정원에 놀러 와서 핀 꽃을 한 송이 가져갔을 수도 있어요 (꽃이 두 송이 이상 피어 있을 때만)
+  {
+    const t = todayStr();
+    if (S.visitedDay !== t) {
+      S.visitedDay = t;
+      const blooms = S.slots.map((x, i) => x && x.stage >= 3 && !x.dormant ? i : -1).filter(i => i >= 0);
+      if (blooms.length >= 2 && Math.random() < 0.5) {
+        const i = blooms[rnd(blooms.length)], f = FRIENDS[rnd(FRIENDS.length)], fl = FLOWERS[S.slots[i].type];
+        S.slots[i] = null;
+        S.letters.unshift({ from: f.name, text: `정원에 놀러 갔다가 ${fl.name} 1송이를 살짝 가져왔어요. 내 정원에도 놀러 와요!`, friend: f.id });
+        const m = `${f.name}가 정원에 다녀갔어요. 우편함을 열어 보세요`;
+        dailyMsg = dailyMsg ? dailyMsg + ' · ' + m : m;
+      }
+      E.save();
+    }
+  }
   // 야외 정원(MR)에서 딴 꽃: 하루에 10송이까지만 팔 수 있어요
   const WILD_LIMIT = 10;
   if (!S.wild) S.wild = {};
@@ -127,6 +151,7 @@ export function startGame(E) {
         ['garden', '정원 가꾸기', 'ic_flowers', () => guideTo('garden'), ['정원 가꾸기', '정원', '꽃 심기']],
         ['train', '훈련 공간', 'anemone', () => trainingArea(), ['훈련 공간', '훈련']],
         ['mail', '우편함', 'ic_mail', () => guideTo('mail'), ['우편함', '편지', '소원']],
+        ['friends', '친구 정원', 'tulip', () => friendsScreen(), ['친구 정원', '친구', '놀러']],
         ['set', '설정', 'settings_gear', () => settings(), ['설정']]
       ];
       items.forEach((it, i) => {
@@ -1565,7 +1590,7 @@ export function startGame(E) {
       }
       o.key = key;
     }
-    o.ring.visible = o.fill.visible = o.plus.sprite.visible = !s;
+    o.ring.visible = o.fill.visible = o.plus.sprite.visible = !s && !visit;
     o.status.sprite.visible = !!s; o.statusHit.visible = !!s;
     if (!s) { o.hitbox.scale.y = 0.12; o.hitbox.position.y = 0.06; }
     if (s) {
@@ -1691,6 +1716,7 @@ export function startGame(E) {
 
   function slotSelect(i, carried) {
     activeZone = 'garden';
+    if (visit) { if (carried) E.carry(null); return visitSlot(i); }
     const s = S.slots[i];
     if (carried) {
       E.carry(null);
@@ -2125,11 +2151,123 @@ export function startGame(E) {
         const y = ly + 30 + k * 120;
         P.rect(350, y, 1220, 104, 30, 'rgba(255,255,255,0.42)', 'rgba(255,255,255,0.95)', 3);
         P.text(l.from, 380, y + 52, { size: 30, weight: 700, align: 'left', color: C.greenDark });
-        P.text(l.text, 540, y + 52, { size: 28, align: 'left', maxW: 1000 });
+        const fr = FRIENDS.find(f => f.name === l.from);
+        P.text(l.text, 540, y + 52, { size: 28, align: 'left', maxW: fr ? 780 : 1000 });
+        if (fr) P.button('v' + k, 1350, y + 17, 200, 70, '놀러 가기', () => visitStart(fr), { kind: 'primary', size: 28, voice: [fr.short + ' 정원'] });
       });
       P.text('꽃이 없으면 정원에서 키워서 보낼 수 있어요', W / 2, 985, { size: 28, color: C.sub });
     }, zoneOf('mail'), 'mail');
     E.say('우편함이에요. 가족이 보낸 소원과 편지가 있어요.');
+  }
+
+  // ================= 친구 정원: 놀러 가서 꽃 가져오기 (연습판) =================
+  function stealDay() {
+    if (!S.steal || S.steal.day !== todayStr()) S.steal = { day: todayStr(), n: {}, taken: {} };
+    return S.steal;
+  }
+  // 친구 정원의 꽃: 날마다 바뀌어요 (같은 날에는 늘 같아요)
+  function friendSlots(f) {
+    let sd = 7;
+    for (const c of f.id + todayStr()) sd = (sd * 31 + c.charCodeAt(0)) % 2147483647;
+    sd = sd || 1;
+    const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const types = Object.keys(FLOWERS), out = [];
+    for (let i = 0; i < 10; i++) {
+      const v = r();
+      out.push(v < 0.22 ? null : { type: types[Math.floor(r() * types.length)], stage: v < 0.72 ? 3 : 1 + Math.floor(r() * 2), watered: true, readyAt: 0, fert: false, needs: {} });
+    }
+    const st = stealDay();
+    (st.taken[f.id] || []).forEach(i => { out[i] = null; });
+    return out;
+  }
+  const bloomsOf = slots => slots.filter(x => x && x.stage >= 3).length;
+  function friendsScreen() {
+    const st = stealDay();
+    open(P => {
+      exitBtn(P);
+      P.glass(300, 80, 1320, 900, 60);
+      P.icon('tulip', 440, 180, 120);
+      P.text('친구 정원', 530, 170, { size: 62, weight: 700, align: 'left' });
+      P.text(`친구 정원에 놀러 가서 핀 꽃을 가져올 수 있어요. 친구 한 명에게서 하루 ${STEAL_MAX}송이까지`, 532, 235, { size: 28, color: C.sub, align: 'left' });
+      FRIENDS.forEach((f, k) => {
+        const y = 300 + k * 190, n = st.n[f.id] || 0, b = bloomsOf(friendSlots(f));
+        P.rect(350, y, 1220, 160, 36, 'rgba(255,255,255,0.45)', 'rgba(255,255,255,0.95)', 3);
+        P.circle(450, y + 80, 56, f.color); P.text(f.short, 450, y + 84, { size: 46, weight: 700 });
+        P.text(`${f.name}의 정원`, 540, y + 58, { size: 42, weight: 700, align: 'left' });
+        P.text(`핀 꽃 ${b}송이 · 오늘 가져온 꽃 ${n}/${STEAL_MAX}`, 540, y + 112, { size: 30, color: C.sub, align: 'left' });
+        P.button('f' + k, 1290, y + 40, 240, 80, '놀러 가기', () => visitStart(f), { kind: 'primary', size: 32, voice: [f.short + ' 할머니', f.short + ' 할아버지', f.name] });
+      });
+      P.text('친구가 내 정원에 다녀가면 우편함에 소식이 와요', W / 2, 920, { size: 28, color: C.sub });
+    }, 'front', 'friends');
+    E.say('친구 정원이에요. 놀러 갈 친구를 골라 보세요.');
+  }
+  const visitTag = new Panel(1000, 300, 1.3, { renderOrder: 71 });
+  E.addPanel(visitTag); visitTag.show(false);
+  function paintVisitTag() {
+    const f = visit.f, n = stealDay().n[f.id] || 0;
+    visitTag.setView(P => {
+      P.glass(8, 8, 984, 284, 60, 'rgba(255,255,255,0.55)');
+      P.circle(110, 110, 62, f.color); P.text(f.short, 110, 114, { size: 52, weight: 700 });
+      P.text(`${f.name}의 정원`, 200, 88, { size: 50, weight: 700, align: 'left' });
+      P.text(`핀 꽃을 누르면 가져와요 · 오늘 ${n}/${STEAL_MAX}`, 200, 148, { size: 30, color: C.sub, align: 'left' });
+      P.button('home', 60, 196, 880, 80, '내 정원으로 돌아가기', () => visitEnd(), { kind: 'primary', size: 34, voice: ['돌아가기', '내 정원', '집으로'] });
+    });
+  }
+  function visitStart(f) {
+    if (visit) visitEnd(true);
+    closeAll();
+    const own = S.slots, realSave = E.save;
+    visit = { f, own, realSave };
+    // 친구 정원에 있는 동안에도 내 정원은 그대로 저장
+    E.save = () => { const cur = S.slots; S.slots = visit ? visit.own : cur; realSave(); S.slots = cur; };
+    S.slots = friendSlots(f);
+    S.slots.forEach((_, i) => updateSlot(i));
+    const z = zoneOf('garden');
+    E.setPose(z.stand[0], z.stand[1], Math.atan2(-z.face[0], z.face[1]));
+    paintVisitTag();
+    E.placeAt(visitTag, B(40.1, -5.2, 2.25), B(z.stand[0], z.stand[1], 1.5));
+    visitTag.show(true);
+    E.toast(`${f.name}의 정원에 왔어요. 활짝 핀 꽃을 눌러 보세요`);
+    E.say(`${f.name}의 정원에 왔어요. 활짝 핀 꽃을 누르면 가져올 수 있어요.`);
+  }
+  function visitEnd(quiet) {
+    if (!visit) return;
+    const v = visit;
+    visit = null;
+    S.slots = v.own; E.save = v.realSave;
+    S.slots.forEach((_, i) => updateSlot(i));
+    visitTag.show(false); closeAll();
+    E.save();
+    if (!quiet) E.toast('내 정원으로 돌아왔어요');
+  }
+  function visitSlot(i) {
+    const s = S.slots[i], f = visit.f;
+    if (!s) { E.toast('빈 자리예요. 핀 꽃을 골라 주세요'); return; }
+    if (s.stage < 3) { E.toast(`아직 ${STAGE_NAMES[s.stage]}예요. 활짝 핀 꽃만 가져올 수 있어요`); return; }
+    const st = stealDay(), n = st.n[f.id] || 0;
+    if (n >= STEAL_MAX) { E.toast(`오늘은 ${f.name} 정원에서 ${STEAL_MAX}송이를 가져왔어요. 내일 또 놀러 와요`); return; }
+    const fl = FLOWERS[s.type];
+    open(P => {
+      P.glass(460, 230, 1000, 600, 60);
+      P.icon(fl.icon, W / 2, 360, 150);
+      P.text(`${fl.name} 1송이를 살짝 가져갈까요?`, W / 2, 500, { size: 52, weight: 700 });
+      P.text(`${f.name}에게 알림이 가요 · 오늘 ${n}/${STEAL_MAX}`, W / 2, 570, { size: 32, color: C.sub });
+      P.button('take', 540, 650, 410, 110, '가져가기', () => stealTake(i), { kind: 'primary', voice: ['가져가기', '가져가', '따기'] });
+      P.button('no', 970, 650, 410, 110, '그만두기', () => closeAll(), { voice: ['그만', '취소'] });
+    }, zoneOf('garden'), 'steal');
+  }
+  function stealTake(i) {
+    const s = S.slots[i], f = visit && visit.f;
+    if (!s || !f) return closeAll();
+    const st = stealDay(), fl = FLOWERS[s.type];
+    st.n[f.id] = (st.n[f.id] || 0) + 1;
+    (st.taken[f.id] = st.taken[f.id] || []).push(i);
+    S.flowers[s.type] = (S.flowers[s.type] || 0) + 1;
+    S.slots[i] = null; updateSlot(i);
+    log('steal', { from: f.id, type: s.type });
+    E.save(); closeAll(); paintVisitTag();
+    E.toast(`${fl.name} 1송이를 가져왔어요. ${f.name}에게 알림이 갔어요`);
+    E.say(`${fl.name} 한 송이를 가져왔어요.`);
   }
 
   // ================= 설정 =================
@@ -2810,5 +2948,5 @@ export function startGame(E) {
   startPose();
   E.refreshWatch();
   if (S.settings.night) E.setNight(true);
-  window.MG_game = { _slotPos: i => { const v = slotObjs[i].root.getWorldPosition(new THREE.Vector3()); return [v.x, v.y, v.z]; }, _upd: i => updateSlot(i), celebrate, questFinish, questStop, _S: () => S, questStart, _quest: () => quest, qev: k => qev(k), tutorial, _tut: () => tut, trainingArea, flashStart, shopStart, _cur: () => current, _sell: { sellableTotal, sellFlower, wildLeft, sellableOf, loginBonus }, mrInfo, mrBegin, _mr: () => mr, _mrPick: k => mrPick(mr.items[k]), customSetup, cartView, _sel: (i, c) => slotSelect(i, c), _apply: (i, k, it) => applyNeed(i, k, it), plantInfo, _b3slot: k => basketSlot(k), _bk: () => bk, basketStart, basketCheck, basketMake, basketDone, shopBuy, unlockPanel, plantInfo, _flashResult: (ok) => { flash = { level: 3 }; flashResult(ok, false); }, mainMenu, trainingArea, flashStart, shopStart, teaEntry, marketScreen, settings, mailScreen, inventory, guideTo, arrive: id => arrive(ZONES[id]), ZONES };
+  window.MG_game = { friendsScreen, visitStart: k => visitStart(FRIENDS[k || 0]), visitEnd, _slotPos: i => { const v = slotObjs[i].root.getWorldPosition(new THREE.Vector3()); return [v.x, v.y, v.z]; }, _upd: i => updateSlot(i), celebrate, questFinish, questStop, _S: () => S, questStart, _quest: () => quest, qev: k => qev(k), tutorial, _tut: () => tut, trainingArea, flashStart, shopStart, _cur: () => current, _sell: { sellableTotal, sellFlower, wildLeft, sellableOf, loginBonus }, mrInfo, mrBegin, _mr: () => mr, _mrPick: k => mrPick(mr.items[k]), customSetup, cartView, _sel: (i, c) => slotSelect(i, c), _apply: (i, k, it) => applyNeed(i, k, it), plantInfo, _b3slot: k => basketSlot(k), _bk: () => bk, basketStart, basketCheck, basketMake, basketDone, shopBuy, unlockPanel, plantInfo, _flashResult: (ok) => { flash = { level: 3 }; flashResult(ok, false); }, mainMenu, trainingArea, flashStart, shopStart, teaEntry, marketScreen, settings, mailScreen, inventory, guideTo, arrive: id => arrive(ZONES[id]), ZONES };
 }
