@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=40';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=40';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=41';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=41';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -194,7 +194,7 @@ export function startGame(E) {
       const cards = [
         ['flash', '반짝 꽃 찾기', '잠깐 나타난 꽃의\n위치 기억하기', 'anemone', () => { activeZone = 'flash'; flashStart(); }, ['반짝', '꽃 찾기']],
         ['shop', '기억 꽃집', '살 물건을 기억해\n꽃집에서 고르기', 'watering_can', () => { activeZone = 'shop'; shopStart(); }, ['기억 꽃집', '꽃집']],
-        ['mr', '꽃 따기', '꽃을 기억해서\n내 방에서 따기', 'poppy', () => mrInfo(), ['꽃 따기']],
+        ['mr', '꽃 따기', '꽃을 기억해서\n내 방에서 따기', 'ic_mr', () => mrInfo(), ['꽃 따기']],
         ['basket', '꽃바구니 만들기', '내 꽃으로\n꽃바구니 만들기', 'ic_basket', () => basketStart(), ['꽃바구니']]
       ];
       cards.forEach((c, i) => {
@@ -237,7 +237,7 @@ export function startGame(E) {
     open(P => {
       exitBtn(P);
       P.glass(360, 110, 1200, 860, 60);
-      P.circle(W / 2, 240, 90, '#f8f6ef'); P.icon('poppy', W / 2, 240, 140);
+      P.circle(W / 2, 240, 90, '#f8f6ef'); P.icon('ic_mr', W / 2, 240, 140);
       P.text('꽃 따기 (MR)', W / 2, 390, { size: 60, weight: 700 });
       P.text(forBasket ? '꽃바구니에 부족한 꽃을 기억하고 있나요? 꽃밭에서는 목록을 보여 주지 않아요. 기억한 꽃만 골라서 따 보세요.' : '내 방 바닥에 꽃이 피어나요. 먼저 딸 꽃을 잘 기억한 다음, 그 꽃만 골라서 따 보세요.', W / 2, 490, { size: 34, color: C.sub, maxW: 1000 });
       P.text('컨트롤러로 꽃을 가리키고 방아쇠를 누르면 따져요. 시작하기 전에 주변에 부딪힐 물건이 없는지 확인해 주세요.', W / 2, 610, { size: 30, color: C.sub, maxW: 1000 });
@@ -1408,7 +1408,7 @@ export function startGame(E) {
   const HEAD_CAPS = { Daisy_bloom_: { c: [60.9493, 0.861, -5.8023], n: [0.4843, 0.6782, -0.5527], r: 0.0732, d: 0.012 }, Daisy_bud_: { c: [60.4486, 0.6456, -5.8057], n: [0.2095, 0.7591, -0.6163], r: 0.0469, d: 0.0117 }, Sunflower_bloom_: { c: [60.9781, 1.3444, -6.8941], n: [0.0264, 0.5576, -0.8297], r: 0.0875, d: 0.021 }, Sunflower_bud_: { c: [60.4757, 1.0078, -6.8876], n: [-0.3456, 0.6703, -0.6567], r: 0.056, d: 0.0154 } };
   // 데이지: 꽃 얼굴을 꽃대 끝 방향에 맞춰 돌려서, 꽃대가 꽃 뒤 한가운데로 곧게 들어가게
   const HEAD_ALIGN = { Daisy_bloom_: { tip: [60.948, 0.8605, -5.807], t: [0.0885, 0.9307, -0.3548], cc: [60.9697, 0.8897, -5.8256], n: [0.5359, 0.7204, -0.4403], a: 0.0409 }, Daisy_bud_: { tip: [60.4478, 0.6448, -5.8093], t: [0.0563, 0.8876, -0.4572], cc: [60.454, 0.6654, -5.8218], n: [0.2429, 0.8354, -0.493], a: 0.0249 }, Sunflower_bloom_: { tip: [60.978, 1.3382, -6.885], t: [-0.4164, 0.8227, -0.3869], cc: [60.9782, 1.3469, -6.8978], n: [0.0089, 0.5605, -0.8281], a: 0.0155 }, Sunflower_bud_: { tip: [60.4781, 1.0036, -6.8839], t: [-0.5273, 0.7256, -0.4421], cc: [60.4747, 1.0098, -6.8894], n: [-0.3629, 0.6629, -0.6549], a: 0.009 } };
-  const capMat = new THREE.MeshStandardMaterial({ color: 0x7f9f55, roughness: 0.85, side: THREE.DoubleSide });
+  const capMat = E.gradeMat(new THREE.MeshStandardMaterial({ color: 0x7f9f55, roughness: 0.85, side: THREE.DoubleSide }));
   {
     const groups = { seedling: 'Seedling_', tulip_bud: 'Tulip_bud_', tulip_bloom: 'Tulip_bloom_', daisy_bud: 'Daisy_bud_', daisy_bloom: 'Daisy_bloom_', sunflower_bud: 'Sunflower_bud_', sunflower_bloom: 'Sunflower_bloom_' };
     for (const [k, pre] of Object.entries(groups)) {
@@ -1417,7 +1417,7 @@ export function startGame(E) {
         if (o.isMesh && o.name.startsWith(pre)) {
           const m = o.clone(); m.matrixAutoUpdate = true;
           o.matrixWorld.decompose(m.position, m.quaternion, m.scale);
-          m.material = o.material.clone(); m.material.side = THREE.DoubleSide;
+          m.material = o.material.clone(); m.material.side = THREE.DoubleSide; E.gradeMat(m.material);
           g.add(m); if (/stem/i.test(o.name)) stem = m;
         }
       });
@@ -2188,7 +2188,7 @@ export function startGame(E) {
     { id: 'market', label: '꽃 시장', icon: 'ic_market', pos: [34.4, -2.3, 2.55] },
     { id: 'tea',    label: '정원 티파티', icon: 'ic_tea', pos: [47.0, -3.2, 2.3] },
     { id: 'mail',   label: '우편함', icon: 'ic_mail', pos: [36.0, -6.2, 2.75] },
-    { id: 'mr',     label: '야외 정원', icon: 'poppy', pos: [40.0, 6.0, 2.75] }
+    { id: 'mr',     label: '야외 정원', icon: 'ic_mr', pos: [40.0, 6.0, 2.75] }
   ];
   const entranceObjs = ENTRANCES.map(en => {
     const CW = 300, CH = 380;
@@ -2311,7 +2311,7 @@ export function startGame(E) {
       P.text(`${step + 1} / ${TUT.length}`, 1560, 132, { size: 28, color: C.sub, align: 'right' });
       P.text(T[0], W / 2, 220, { size: 60, weight: 700 });
       if (key === 'places') {
-        const L = [['ic_flowers', '정원 가꾸기', '꽃을 심고 키워요'], ['anemone', '훈련 공간', '기억 훈련을 해요'], ['ic_market', '꽃 시장', '키운 꽃을 팔아요'], ['watering_can', '기억 꽃집', '씨앗과 도구를 사요'], ['ic_tea', '정원 티파티', '가족과 이야기해요'], ['poppy', '야외 정원', '내 방에서 꽃 따기']];
+        const L = [['ic_flowers', '정원 가꾸기', '꽃을 심고 키워요'], ['anemone', '훈련 공간', '기억 훈련을 해요'], ['ic_market', '꽃 시장', '키운 꽃을 팔아요'], ['watering_can', '기억 꽃집', '씨앗과 도구를 사요'], ['ic_tea', '정원 티파티', '가족과 이야기해요'], ['ic_mr', '야외 정원', '내 방에서 꽃 따기']];
         L.forEach((it, k) => { const x = 560 + (k % 3) * 450, y = 360 + Math.floor(k / 3) * 220;
           P.circle(x - 130, y, 70, '#f8f6ef'); P.icon(it[0], x - 130, y, 110);
           P.text(it[1], x - 40, y - 24, { size: 38, weight: 700, align: 'left' }); P.text(it[2], x - 40, y + 30, { size: 30, color: C.sub, align: 'left' }); });
@@ -2482,7 +2482,7 @@ export function startGame(E) {
   function questFinish() {
     quest = null; guideCard.show(false); questRestore();
     S.questStep = null; S.questDone = true; E.save();
-    const L = [['settings_gear', '설정 살펴보기'], ['anemone', '반짝 꽃 찾기'], ['watering_can', '기억 꽃집 훈련'], ['ic_flowers', '꽃 심고 돌보기'], ['ic_tea', '정원 티파티'], ['seeds', '기억 꽃집에서 사기'], ['poppy', '야외 정원 (MR)'], ['ic_market', '꽃 시장에서 팔기'], ['ic_mail', '우편함']];
+    const L = [['settings_gear', '설정 살펴보기'], ['anemone', '반짝 꽃 찾기'], ['watering_can', '기억 꽃집 훈련'], ['ic_flowers', '꽃 심고 돌보기'], ['ic_tea', '정원 티파티'], ['seeds', '기억 꽃집에서 사기'], ['ic_mr', '야외 정원 (MR)'], ['ic_market', '꽃 시장에서 팔기'], ['ic_mail', '우편함']];
     open(P => {
       P.glass(310, 60, 1300, 960, 60);
       P.circle(W / 2, 170, 74, C.green); drawGlyph(P.ctx, 'check', W / 2, 170, 92);
@@ -2754,7 +2754,7 @@ export function startGame(E) {
       P.button('talk', 350, 30, 400, 110, E.listening ? '말하는 중 · 다시 누르면 끝' : '말하기', () => { if (E.listening) E.voiceStop(); else E.voiceStart(); setTimeout(paintHud, 50); }, { kind: E.listening ? 'primary' : 'secondary', size: E.listening ? 30 : 40, voice: [] });
       P.button('exit', 770, 30, 300, 110, 'VR 나가기', () => E.exitXR && E.exitXR(), { size: 36, voice: [] });
       P.rect(1100, 30, 170, 110, 55, 'rgba(255,255,255,0.32)', 'rgba(255,255,255,0.95)', 3);
-      P.icon('guide_book', 1185, 85, 92);
+      P.icon('guide', 1185, 85, 92);
       P.hit('guide', 1100, 30, 170, 110, () => E.onGuideButton && E.onGuideButton(), { voice: [] });
     });
   }

@@ -163,6 +163,12 @@ export function drawGlyph(ctx, name, cx, cy, s) {
       const x = [12, -14, 4][k];
       ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
     });
+  } else if (name === 'guide') {
+    ctx.strokeStyle = '#5e8a50'; ctx.lineWidth = 7;
+    rr(ctx, -28, -32, 56, 70, 10); ctx.stroke();
+    ctx.fillStyle = '#5e8a50'; rr(ctx, -14, -42, 28, 16, 6); ctx.fill();
+    ctx.lineWidth = 6;
+    [-8, 16].forEach(y => { ctx.beginPath(); ctx.moveTo(-17, y); ctx.lineTo(-11, y + 6); ctx.lineTo(-1, y - 5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(16, y); ctx.stroke(); });
   } else if (name === 'scissors') {
     ctx.strokeStyle = '#d07a6a'; ctx.lineWidth = 8;
     ctx.beginPath(); ctx.arc(-16, 22, 12, 0, Math.PI * 2); ctx.arc(16, 22, 12, 0, Math.PI * 2); ctx.stroke();

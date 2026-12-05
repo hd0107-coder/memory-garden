@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=40';
-import { loadState, saveState } from './data.js?v=40';
-import { startGame } from './game.js?v=40';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=41';
+import { loadState, saveState } from './data.js?v=41';
+import { startGame } from './game.js?v=41';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -24,7 +24,7 @@ renderer.xr.setReferenceSpaceType('local-floor');
 $('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#bfe3f7');
+scene.background = new THREE.Color('#8ec6f0');
 E.scene = scene;
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 400);
 camera.position.set(0, 1.55, 0);
@@ -33,8 +33,8 @@ rig.add(camera);
 scene.add(rig);
 E.camera = camera; E.rig = rig; E.renderer = renderer;
 
-const hemi = new THREE.HemisphereLight(0xfffbea, 0x9a8f70, 1.6); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+const hemi = new THREE.HemisphereLight(0xfff3dc, 0xa8946a, 1.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d2, 1.9);
 sun.position.set(-20, 40, 15);
 scene.add(sun);
 
@@ -42,7 +42,7 @@ scene.add(sun);
 {
   const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256;
   const g = cv.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, '#7fbfee'); gr.addColorStop(0.5, '#bfe3f7'); gr.addColorStop(1, '#eaf6fb');
+  gr.addColorStop(0, '#3f8edb'); gr.addColorStop(0.36, '#6fb3ea'); gr.addColorStop(0.5, '#a9d5f3'); gr.addColorStop(0.56, '#e9eedf'); gr.addColorStop(1, '#f4ead6');
   g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
   const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, depthWrite: false, fog: false }));
@@ -55,6 +55,32 @@ const NIGHT = { value: 0 };
 const nightTint = new THREE.Color(0.34, 0.4, 0.62);
 const basicMats = [];
 let stars = null, nightSky = null;
+// ---------- 색 보정: 따뜻한 오후 햇빛 느낌 (채도 · 대비 · 따뜻한 색온도, 먼 곳은 옅은 햇빛 안개) ----------
+const HAZE = new THREE.Color('#f3e8d2');
+const DAY_FOG = new THREE.Fog(HAZE, 28, 230);
+scene.fog = DAY_FOG;
+const GRADE_GLSL = `
+uniform float mgNight;
+vec3 mgGrade(vec3 c){
+  float k = 1.0 - mgNight;
+  c *= mix(vec3(1.0), vec3(1.035, 1.0, 0.94), k);
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = max(mix(vec3(l), c, mix(1.0, 1.1, k)), 0.0);
+  c = mix(c, pow(c, vec3(1.13)) * 1.05, k);
+  return c;
+}
+`;
+E.gradeMat = m => {
+  if (!m || m.userData.mgGrade) return m;
+  m.userData.mgGrade = true;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.mgNight = NIGHT;
+    sh.fragmentShader = GRADE_GLSL + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = mgGrade(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
+  };
+  m.customProgramCacheKey = () => 'mgGrade';
+  return m;
+};
+
 E.setNight = on => {
   const n = on ? 1 : 0; NIGHT.value = n;
   if (!nightSky) {
@@ -73,11 +99,13 @@ E.setNight = on => {
   if (on && !fireflies) buildFireflies();
   if (fireflies) fireflies.visible = !!on;
   E._sky.sky.material.map = on ? nightSky : E._sky.day; E._sky.sky.material.needsUpdate = true;
-  scene.background = new THREE.Color(on ? '#16244c' : '#bfe3f7');
-  hemi.intensity = on ? 0.55 : 1.6; hemi.color.set(on ? 0x9fb4ff : 0xfffbea);
-  sun.intensity = on ? 0.45 : 1.8; sun.color.set(on ? 0xb8c8ff : 0xffffff);
+  scene.background = new THREE.Color(on ? '#16244c' : '#8ec6f0');
+  scene.fog = on ? null : DAY_FOG;
+  hemi.intensity = on ? 0.55 : 1.6; hemi.color.set(on ? 0x9fb4ff : 0xfff3dc);
+  sun.intensity = on ? 0.45 : 1.9; sun.color.set(on ? 0xb8c8ff : 0xfff0d2);
   basicMats.forEach(m => m.color.copy(on ? nightTint : new THREE.Color(1, 1, 1)));
-  if (E._cloudMat) E._cloudMat.color.set(on ? 0x5a6688 : 0xffffff);
+  if (E._cloudMat) E._cloudMat.color.set(on ? 0x5a6688 : 0xfffaf0);
+  if (E._leafShade) E._leafShade.visible = !on;
 };
 
 // ---------- 밤: 꽃 주변의 반딧불이 (조금만) ----------
@@ -897,6 +925,35 @@ E.enterMR = async () => {
 E.exitMR = (backToVR = true) => { if (!mrSession) return; E._mrBackToVR = backToVR; mrSession.end(); };
 
 
+
+// ---------- 바닥의 나뭇잎 그림자 (햇빛 사이로 비치는 얼룩) ----------
+const leafShade = (() => {
+  const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const g = cv.getContext('2d');
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  // 큰 나무 그늘 무리
+  for (let i = 0; i < 26; i++) {
+    const cx = rnd() * N, cy = rnd() * N, R = 50 + rnd() * 120;
+    for (let j = 0; j < 22; j++) {
+      const a = rnd() * 6.28, d = rnd() * R, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, r = 14 + rnd() * 34;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * (0.6 + rnd() * 0.5), rnd() * 3.14, 0, 6.28); g.fill();
+    }
+  }
+  // 테두리는 서서히 사라지게
+  g.globalCompositeOperation = 'destination-in';
+  const fade = g.createRadialGradient(N / 2, N / 2, N * 0.3, N / 2, N / 2, N * 0.52);
+  fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fade; g.fillRect(0, 0, N, N);
+  const tx = new THREE.CanvasTexture(cv);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x5c4426, alphaMap: tx, transparent: true, opacity: 0.38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 28).rotateX(-Math.PI / 2), mat);
+  m.position.set(40.1, FLOOR_Y + 0.004, 3.9); m.renderOrder = 1;
+  scene.add(m); E._leafShade = m;
+  return m;
+})();
+
 // ---------- 구름: 원래 구름 6개를 본으로 삼아 사방에 높이를 달리해 띄우기 ----------
 const cloudRing = new THREE.Group();
 function buildClouds(root) {
@@ -976,10 +1033,11 @@ async function loadBakedMaterials() {
     const [alb, lm] = await Promise.all([load(`models/bake/${s.alb}?v=${ASSET_V}`), load(`models/bake/${s.lm}?v=${ASSET_V}`)]);
     lm.anisotropy = Math.min(4, aniso);
     out[s.material] = new THREE.ShaderMaterial({
-      uniforms: { alb: { value: alb }, lm: { value: lm }, S: { value: s.scale }, night: NIGHT },
-      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `uniform sampler2D alb; uniform sampler2D lm; uniform float S; uniform float night; varying vec2 vUv;
-        void main(){ vec3 c = texture2D(alb, vUv).rgb * texture2D(lm, vUv).rgb * S; c *= mix(vec3(1.0), vec3(0.3, 0.36, 0.56), night); gl_FragColor = vec4(c, 1.0);
+      uniforms: { alb: { value: alb }, lm: { value: lm }, S: { value: s.scale }, night: NIGHT, mgNight: NIGHT, haze: { value: HAZE } },
+      vertexShader: 'varying vec2 vUv; varying float vD; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: GRADE_GLSL + `uniform sampler2D alb; uniform sampler2D lm; uniform float S; uniform float night; uniform vec3 haze; varying vec2 vUv; varying float vD;
+        void main(){ vec3 c = texture2D(alb, vUv).rgb * texture2D(lm, vUv).rgb * S; c *= mix(vec3(1.0), vec3(0.3, 0.36, 0.56), night); c = mgGrade(c);
+        c = mix(c, haze, smoothstep(28.0, 230.0, vD) * (1.0 - night)); gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
         }`,
       side: THREE.DoubleSide
@@ -997,7 +1055,7 @@ const MODELS = [
 const ICONS = ['rose', 'hydrangea', 'anemone', 'poppy', 'daffodil', 'iris', 'tulip', 'daisy', 'sunflower', 'tulip_bud',
   'wheelbarrow', 'sieve', 'kneeling_pad', 'hose', 'hand_fork', 'gloves', 'fertilizer', 'watering_can', 'basket', 'soil',
   'seeds', 'pot', 'plant_labels', 'pruners', 'hoe', 'cultivator', 'weeder', 'dibber',
-  'ic_basket', 'ic_market', 'ic_flowers', 'ic_tea', 'ic_mail', 'ribbon', 'wrap', 'pesticide', 'storage', 'guide_book', 'seed_daisy_pkt', 'seed_tulip_pkt', 'settings_gear'];
+  'ic_basket', 'ic_market', 'ic_flowers', 'ic_tea', 'ic_mail', 'ribbon', 'wrap', 'pesticide', 'storage', 'guide_book', 'seed_daisy_pkt', 'seed_tulip_pkt', 'settings_gear', 'ic_mr'];
 
 async function boot() {
   const draco = new DRACOLoader().setDecoderPath('vendor/three/addons/libs/draco/gltf/');
@@ -1037,9 +1095,10 @@ async function boot() {
         const map = m.emissiveMap || m.map;
         o.material = map ? new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })
           : new THREE.MeshBasicMaterial({ color: m.emissive && m.emissive.getHex() ? m.emissive : new THREE.Color(0x15402a), side: THREE.DoubleSide });
+        E.gradeMat(o.material);
         if (map) basicMats.push(o.material);
       } else {
-        o.material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+        o.material = E.gradeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
         basicMats.push(o.material);
         // 나무: 아래쪽이 너무 까맣게 구워진 색을 밝게 끌어올림
         if (name === 'trees' && o.geometry.attributes.color) {
