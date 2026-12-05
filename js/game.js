@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=42';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=42';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=43';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=43';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -2749,11 +2749,13 @@ export function startGame(E) {
   let hudTalk = false;
   function paintHud() {
     vrHud.setView(P => {
-      P.glass(4, 4, 1292, 162, 80, 'rgba(255,255,255,0.5)');
-      P.button('menu', 30, 30, 110, 110, '', () => E.onMenuButton && E.onMenuButton(), { voice: [] }); P.icon('menu', 85, 85, 80);
-      P.button('exit', 160, 30, 110, 110, '', () => E.exitXR && E.exitXR(), { voice: [] }); P.icon('exit', 215, 85, 76);
-      P.button('guide', 290, 30, 110, 110, '', () => E.onGuideButton && E.onGuideButton(), { voice: [] }); P.icon('guide', 345, 85, 92);
-      P.button('talk', 430, 30, 840, 110, E.listening ? '말하는 중 · 다시 누르면 끝' : '말하기', () => { if (E.listening) E.voiceStop(); else E.voiceStart(); setTimeout(paintHud, 50); }, { kind: E.listening ? 'primary' : 'secondary', size: 40, voice: [] });
+      P.glass(4, 4, 1292, 162, 80, 'rgba(255,255,255,0.12)');
+      const hb = (id, x, w, cb) => { P.rect(x, 30, w, 110, 55, P.hover === id ? 'rgba(58,78,48,0.5)' : 'rgba(58,78,48,0.3)', 'rgba(255,255,255,0.9)', 3); P.hit(id, x, 30, w, 110, cb, { voice: [] }); };
+      hb('menu', 30, 110, () => E.onMenuButton && E.onMenuButton()); P.icon('hud_menu', 85, 85, 84);
+      hb('exit', 160, 110, () => E.exitXR && E.exitXR()); P.icon('hud_vr', 215, 85, 88);
+      hb('guide', 290, 110, () => E.onGuideButton && E.onGuideButton()); P.icon('hud_guide', 345, 85, 88);
+      hb('talk', 430, 840, () => { if (E.listening) E.voiceStop(); else E.voiceStart(); setTimeout(paintHud, 50); });
+      P.text(E.listening ? '말하는 중 · 다시 누르면 끝' : '말하기', 850, 85, { size: 40, weight: 700, color: '#ffffff' });
     });
   }
   paintHud();

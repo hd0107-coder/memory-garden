@@ -163,6 +163,13 @@ export function drawGlyph(ctx, name, cx, cy, s) {
       const x = [12, -14, 4][k];
       ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
     });
+  } else if (name === 'hud_menu' || name === 'hud_vr' || name === 'hud_guide') {
+    ctx.scale(100 / 24, 100 / 24); ctx.translate(-12, -12);
+    ctx.strokeStyle = '#ffffff'; ctx.fillStyle = '#ffffff'; ctx.lineWidth = 2.3;
+    ctx.shadowColor = 'rgba(30,40,25,0.5)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 0.6;
+    if (name === 'hud_menu') { ctx.beginPath(); ctx.moveTo(4, 6.5); ctx.lineTo(20, 6.5); ctx.moveTo(4, 12); ctx.lineTo(20, 12); ctx.moveTo(4, 17.5); ctx.lineTo(20, 17.5); ctx.stroke(); }
+    else if (name === 'hud_vr') { ctx.stroke(new Path2D('M3.4 8.6c0-1.3 1-2.3 2.3-2.3h12.6c1.3 0 2.3 1 2.3 2.3v5.6c0 1.3-1 2.3-2.3 2.3h-3.1c-.7 0-1.4-.4-1.7-1.1l-.7-1.4c-.4-.8-1.4-.8-1.8 0l-.7 1.4c-.3.7-1 1.1-1.7 1.1H5.7c-1.3 0-2.3-1-2.3-2.3z')); ctx.beginPath(); ctx.arc(8.2, 11.4, 1.6, 0, Math.PI * 2); ctx.arc(15.8, 11.4, 1.6, 0, Math.PI * 2); ctx.fill(); }
+    else { rr(ctx, 5, 4.5, 14, 17, 2.6); ctx.stroke(); ctx.fillRect(9.5, 3, 5, 3); ctx.stroke(new Path2D('M8.3 11.2l1.4 1.4 2.4-2.6M14 11h2.2M8.3 16.2l1.4 1.4 2.4-2.6M14 16h2.2')); }
   } else if (name === 'menu') {
     ctx.strokeStyle = C.ink; ctx.lineWidth = 9;
     [-22, 0, 22].forEach(y => { ctx.beginPath(); ctx.moveTo(-32, y); ctx.lineTo(32, y); ctx.stroke(); });
