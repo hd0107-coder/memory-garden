@@ -68,7 +68,7 @@ function rr(ctx, x, y, w, h, r) {
 }
 
 // 선 아이콘 (모두 같은 모양: 24칸 격자, 둥근 선 끝, 같은 굵기)
-// 색은 두 가지: 밝은 바탕 위에서는 짙은 초록, 색 동그라미 위에서는 흰색
+// 색은 두 가지뿐: 밝은 바탕 위에서는 짙은 초록, 색 동그라미 위에서는 흰색
 const GLINE = '#3f5e37';
 const GL = {
   back: ['M19 12H5M11 6l-6 6 6 6'],
@@ -83,8 +83,6 @@ const GL = {
   mic: ['M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20'],
   micOn: ['M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20'],
   micOff: ['M12 3.5a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0V6A2.5 2.5 0 0 1 12 3.5zM6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20', 'M4.5 4.5l15 15'],
-  gear: ['M4 7h16M4 12h16M4 17h16', 'M15 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM9 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM13 15a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'],
-  box: ['M4 5h16v4H4zM5.5 9v9.5A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4'],
   coin: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z'],
   help: ['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.5 9.5a2.5 2.5 0 0 1 4.9.6c0 1.7-2.4 2.1-2.4 3.6M12 16.8v.2'],
   guide: ['M7 4.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM9.5 3h5v3h-5zM8.3 11.2l1.4 1.4 2.4-2.6M14 11h2.2M8.3 16.2l1.4 1.4 2.4-2.6M14 16h2.2'],
@@ -94,8 +92,8 @@ const GL = {
 };
 GL.hud_menu = GL.menu; GL.hud_vr = GL.vr; GL.hud_guide = GL.guide;
 const GL_WHITE = new Set(['check', 'lock', 'mic', 'sun', 'bug', 'water', 'hud_menu', 'hud_vr', 'hud_guide']);
-const GL_COLOR = { coin: C.goldDark, sleep: '#6f7bb0', butterfly: '#c9677f' };
-const GL_FILL = { coin: C.gold };
+const GL_COLOR = {};
+const GL_FILL = {};
 const _p2d = {};
 const path2d = d => _p2d[d] || (_p2d[d] = new Path2D(d));
 export function drawGlyph(ctx, name, cx, cy, s, color) {
@@ -110,8 +108,7 @@ export function drawGlyph(ctx, name, cx, cy, s, color) {
   if (GL_FILL[name]) { ctx.fillStyle = GL_FILL[name]; ctx.fill(path2d(g[0].split('zM')[0] + 'z')); }
   ctx.strokeStyle = col;
   ctx.stroke(path2d(g[0]));
-  if (name === 'gear') { ctx.fillStyle = '#ffffff'; ctx.fill(path2d(g[1])); }
-  if (g[1]) { ctx.strokeStyle = name === 'micOff' ? C.danger : col; ctx.stroke(path2d(g[1])); }
+  if (g[1]) { ctx.strokeStyle = col; ctx.stroke(path2d(g[1])); }
   ctx.restore();
 }
 
