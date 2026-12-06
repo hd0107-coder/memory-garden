@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=47';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=47';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=48';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=48';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -460,7 +460,7 @@ export function startGame(E) {
       BASKETS.forEach((st, i) => {
         const x = 130 + i * 420, y = 230, w = 390, h = 640, hov = P.hover === st.id;
         P.rect(x, y, w, h, 44, hov ? '#fff' : 'rgba(255,255,255,0.5)', hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
-        try { P.ctx.drawImage(b3Thumb(st), x + w / 2 - 160, y + 25, 320, 320); } catch (e) { drawBasket(P, x + w / 2, y + 200, 0.62, Object.entries(st.flowers).flatMap(([t, n]) => Array(n).fill(t))); }
+        P.icon('basket_' + st.id, x + w / 2, y + 185, 320);
         P.text(st.name, x + w / 2, y + 380, { size: 42, weight: 700 });
         P.text(st.desc, x + w / 2, y + 430, { size: 28, color: C.sub, maxW: w - 40 });
         Object.entries(st.flowers).forEach(([t, n], k, arr) => {
