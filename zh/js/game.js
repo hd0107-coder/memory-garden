@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=48';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=48';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=49';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=49';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -636,7 +636,7 @@ export function startGame(E) {
     if (!bk.pick || !bk.left[bk.pick]) return;
     bk.slots[k] = bk.pick; bk.left[bk.pick]--; if (!bk.left[bk.pick]) bk.pick = null; basketDraw();
   }
-  // 7. 완성: 전시 · 선물 · 팔기
+  // 7. 완성: 선물하기 또는 팔기
   function basketFinish() {
     const st = bStyle(bk.style);
     Object.entries(st.flowers).forEach(([t, n]) => useFlower(t, n));
@@ -660,12 +660,11 @@ export function startGame(E) {
       P.glass(1420, 220, 460, 720, 50);
       if (b.state === 'new') {
         P.text('这个花篮', 1650, 300, { size: 34, weight: 600 }); P.text('要怎么处理？', 1650, 345, { size: 34, weight: 600 });
-        P.button('show', 1470, 410, 360, 110, '展示', () => { b.state = 'shown'; E.save(); placeShownBaskets(); E.toast('已展示在茶话会桌旁'); basketDone(idx); }, { size: 36, voice: ['展示'] });
-        P.button('gift', 1470, 545, 360, 110, '送礼物', () => {
+        P.button('gift', 1470, 440, 360, 120, '送礼物', () => {
           b.state = 'gift'; S.letters.unshift({ from: '女儿', text: `妈妈做的${st.name}真好看！谢谢妈妈。` });
           log('wish', { from: '女儿', type: 'basket' }); E.save(); E.toast('把花篮寄给女儿了，信箱里收到了回信'); basketDone(idx);
         }, { size: 36, voice: ['礼物'] });
-        P.button('sell', 1470, 680, 360, 110, `卖掉（+${basketPrice(st)}）`, () => { b.state = 'sold'; S.coins += basketPrice(st); E.save(); E.refreshWatch(); E.toast(`收到了${basketPrice(st)}个花币`); basketDone(idx); }, { size: 34, voice: ['卖', '卖掉'] });
+        P.button('sell', 1470, 600, 360, 120, `卖掉（+${basketPrice(st)}）`, () => { b.state = 'sold'; S.coins += basketPrice(st); E.save(); E.refreshWatch(); E.toast(`收到了${basketPrice(st)}个花币`); basketDone(idx); }, { size: 34, voice: ['卖', '卖掉'] });
       } else {
         P.text(b.state === 'shown' ? '已展示在\n茶话会桌旁' : b.state === 'gift' ? '送给女儿了。\n去信箱看看吧' : `收到了\n${basketPrice(st)}个花币`, 1650, 360, { size: 32, weight: 600, color: C.greenDark, maxW: 400 });
         P.button('more', 1470, 560, 360, 100, '再做一个', () => basketStart(), { kind: 'primary', voice: ['再', '再'] });
