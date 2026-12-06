@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=49';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=49';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=50';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=50';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -144,9 +144,9 @@ export function startGame(E) {
       P.text(msg, W / 2, 101, { size: 48, weight: 700 });
       P.roundBtn('close', W - 90, 92, 46, 'close', () => closeAll(), ['关闭']);
       // 사용 방법: 동그란 아이콘
-      P.circle(1640, 96, 50, 'rgba(255,255,255,0.85)', 'rgba(255,255,255,1)', 4); drawGlyph(P.ctx, 'help', 1640, 96, 68); P.text('使用方法', 1640, 172, { size: 24, color: C.sub, weight: 700 });
+      P.circle(1640, 96, 50, 'rgba(255,255,255,0.45)', 'rgba(255,255,255,0.95)', 3); drawGlyph(P.ctx, 'help', 1640, 96, 68); P.text('使用方法', 1640, 172, { size: 24, color: C.sub, weight: 700 });
       P.hit('help', 1585, 41, 110, 150, () => tutorial(0), { voice: ['使用方法', '帮助', '说明'] });
-      P.glass(90, 380, 1740, 300, 60, 'rgba(255,255,255,0.35)');
+      P.glass(90, 380, 1740, 300, 60, C.glass);
       const items = [
         ['garden', '照料花园', 'ic_flowers', () => guideTo('garden'), ['照料花园', '花园', '种花']],
         ['train', '训练空间', 'anemone', () => trainingArea(), ['训练空间', '训练']],
@@ -226,8 +226,8 @@ export function startGame(E) {
         const x = 150 + i * 420, y = 280, w = 380, h = 560;
         const rec = S.rec === c[0];
         const hov = P.hover === c[0];
-        P.rect(x, y, w, h, 44, hov ? '#ffffff' : 'rgba(255,255,255,0.58)', rec ? C.green : (hov ? C.green : 'rgba(255,255,255,0.95)'), rec || hov ? 7 : 3);
-        P.circle(x + w / 2, y + 160, 110, '#f8f6ef');
+        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.45)' : C.card, rec ? C.green : (hov ? C.green : 'rgba(255,255,255,0.95)'), rec || hov ? 7 : 3);
+        P.circle(x + w / 2, y + 160, 110, 'rgba(255,255,255,0.45)');
         P.icon(c[3], x + w / 2, y + 160, 170);
         P.text(c[1], x + w / 2, y + 350, { size: 48, weight: 700 });
         P.text(c[2], x + w / 2, y + 450, { size: 32, color: C.sub, maxW: w - 40 });
@@ -262,7 +262,7 @@ export function startGame(E) {
     open(P => {
       exitBtn(P);
       P.glass(360, 110, 1200, 860, 60);
-      P.circle(W / 2, 240, 90, '#f8f6ef'); P.icon('ic_mr', W / 2, 240, 140);
+      P.circle(W / 2, 240, 90, 'rgba(255,255,255,0.45)'); P.icon('ic_mr', W / 2, 240, 140);
       P.text('摘花 (MR)', W / 2, 390, { size: 60, weight: 700 });
       P.text(forBasket ? '还记得花篮缺哪些花吗？花田里不会显示清单。只摘你记住的那些花吧。' : '房间的地板上会开出花来。先记住要摘哪些花，然后只摘这些花。', W / 2, 490, { size: 34, color: C.sub, maxW: 1000 });
       P.text('用手柄指着花，按扳机就能摘下来。开始前请看看周围，确认没有会碰到的东西。', W / 2, 610, { size: 30, color: C.sub, maxW: 1000 });
@@ -376,7 +376,7 @@ export function startGame(E) {
       const list = Object.entries(mr.target), n = list.length;
       list.forEach(([t, c], k) => {
         const x = W / 2 + (k - (n - 1) / 2) * 340;
-        P.circle(x, 400, 120, '#f8f6ef'); P.icon(FLOWERS[t].icon, x, 400, 180);
+        P.circle(x, 400, 120, 'rgba(255,255,255,0.45)'); P.icon(FLOWERS[t].icon, x, 400, 180);
         P.text(`${FLOWERS[t].name} ${c}朵`, x, 575, { size: 42, weight: 700 });
       });
       const left = Math.max(0, sec - (performance.now() - t0) / 1000);
@@ -423,7 +423,7 @@ export function startGame(E) {
       const label = reward ? `花币 +${reward}` : '今天的奖励已经领完了', ts = reward ? 38 : 30;
       P.ctx.font = `700 ${ts}px ${FONT}`;
       const tw = P.ctx.measureText(label).width, pw = tw + 44 + 24 + 64, px = W / 2 - pw / 2;
-      P.rect(px, 410, pw, 80, 40, 'rgba(238,244,232,0.85)');
+      P.rect(px, 410, pw, 80, 40, C.card);
       drawGlyph(P.ctx, 'coin', px + 32 + 22, 450, 44);
       P.text(label, px + 32 + 44 + 24, 452, { size: ts, weight: 700, color: C.greenDark, align: 'left' });
       P.text(`摘错 ${wrong} 次 · 再看 ${hints} 次`, W / 2, 540, { size: 32, color: C.sub });
@@ -459,7 +459,7 @@ export function startGame(E) {
       P.text('请选一个喜欢的花篮', W / 2, 145, { size: 30, color: C.sub });
       BASKETS.forEach((st, i) => {
         const x = 130 + i * 420, y = 230, w = 390, h = 640, hov = P.hover === st.id;
-        P.rect(x, y, w, h, 44, hov ? '#fff' : 'rgba(255,255,255,0.5)', hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
+        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.45)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
         P.icon('basket_' + st.id, x + w / 2, y + 185, 320);
         P.text(st.name, x + w / 2, y + 380, { size: 42, weight: 700 });
         P.text(st.desc, x + w / 2, y + 430, { size: 28, color: C.sub, maxW: w - 40 });
@@ -472,8 +472,8 @@ export function startGame(E) {
       });
       { // 내 마음대로 만들기
         const x = 130 + 3 * 420, y = 230, w = 390, h = 640, hov = P.hover === 'custom';
-        P.rect(x, y, w, h, 44, hov ? '#fff' : 'rgba(255,255,255,0.5)', hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
-        P.circle(x + w / 2, y + 185, 120, 'rgba(255,255,255,0.7)', C.green, 4);
+        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.45)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
+        P.circle(x + w / 2, y + 185, 120, C.card, C.green, 4);
         P.icon('ic_basket', x + w / 2, y + 175, 170);
         P.circle(x + w / 2 + 85, y + 255, 34, C.green); P.text('+', x + w / 2 + 85, y + 252, { size: 52, weight: 700, color: '#fff' });
         P.text('自由制作', x + w / 2, y + 380, { size: 42, weight: 700 });
@@ -500,11 +500,11 @@ export function startGame(E) {
       P.text('自由制作花篮', W / 2, 92, { size: 52, weight: 700 });
       P.text('最多可以放9朵花', W / 2, 145, { size: 28, color: C.sub });
       const total = Object.values(cust.flowers).reduce((a, b) => a + b, 0);
-      P.glass(200, 200, 900, 680, 50, 'rgba(255,255,255,0.32)');
+      P.glass(200, 200, 900, 680, 50, C.glass);
       P.text('花', 650, 250, { size: 38, weight: 700 });
       Object.keys(FLOWERS).forEach((t, k) => {
         const y = 300 + k * 180, n = cust.flowers[t];
-        P.rect(240, y, 820, 160, 32, 'rgba(255,255,255,0.55)');
+        P.rect(240, y, 820, 160, 32, C.card);
         P.icon(FLOWERS[t].icon, 330, y + 80, 110);
         P.text(FLOWERS[t].name, 420, y + 60, { size: 38, weight: 700, align: 'left' });
         P.text(`我的${FLOWERS[t].name}：${S.flowers[t] || 0}朵`, 420, y + 110, { size: 26, color: C.sub, align: 'left' });
@@ -512,10 +512,10 @@ export function startGame(E) {
         P.text(String(n), 885, y + 82, { size: 44, weight: 700 });
         P.button('p' + t, 930, y + 40, 90, 80, '+', () => { cust.flowers[t] = n + 1; main.refresh(); }, { size: 46, disabled: total >= 9, voice: [] });
       });
-      P.glass(1140, 200, 580, 680, 50, 'rgba(255,255,255,0.32)');
+      P.glass(1140, 200, 580, 680, 50, C.glass);
       P.text('装饰材料', 1430, 250, { size: 38, weight: 700 });
       const opt = (y, id, val, max, set) => {
-        P.rect(1170, y, 520, 150, 32, 'rgba(255,255,255,0.55)');
+        P.rect(1170, y, 520, 150, 32, C.card);
         shopIcon(P, id, 1250, y + 75, 100);
         P.text(ITEMS[id].name, 1320, y + 55, { size: 34, weight: 700, align: 'left' });
         P.text(`我的${ITEMS[id].name}：${inv(id)}个`, 1320, y + 105, { size: 24, color: C.sub, align: 'left' });
@@ -544,11 +544,11 @@ export function startGame(E) {
       P.text(st.name, W / 2, 92, { size: 50, weight: 700 });
       P.text('需要的材料。绿色标记是已经有的，红色标记是缺少的', W / 2, 145, { size: 28, color: C.sub });
       const col = (x, title, sub, rows) => {
-        P.glass(x, 200, 480, 600, 44, 'rgba(255,255,255,0.32)');
+        P.glass(x, 200, 480, 600, 44, C.glass);
         P.text(title, x + 240, 250, { size: 38, weight: 700 }); P.text(sub, x + 240, 292, { size: 24, color: C.sub });
         rows.forEach((r, k) => {
           const y = 330 + k * 150;
-          P.rect(x + 30, y, 420, 130, 30, 'rgba(255,255,255,0.55)', r.ok ? 'rgba(255,255,255,0.95)' : C.danger, r.ok ? 3 : 4);
+          P.rect(x + 30, y, 420, 130, 30, C.card, r.ok ? 'rgba(255,255,255,0.95)' : C.danger, r.ok ? 3 : 4);
           r.draw(x + 105, y + 65);
           P.text(r.name, x + 180, y + 48, { size: 32, weight: 700, align: 'left' });
           P.text(r.line, x + 180, y + 92, { size: 26, color: r.ok ? C.sub : C.danger, align: 'left' });
@@ -582,7 +582,7 @@ export function startGame(E) {
       P.text('要怎么插呢？', W / 2, 220, { size: 56, weight: 700 });
       [['guide', '引导插花', '在发光的位置\n插上提示的花'], ['free', '自由插花', '插在我想要的\n任何位置']].forEach(([m, t, d], k) => {
         const x = 520 + k * 450, y = 290, w = 430, h = 460, hov = P.hover === m;
-        P.rect(x, y, w, h, 40, hov ? '#fff' : 'rgba(255,255,255,0.5)', hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
+        P.rect(x, y, w, h, 40, hov ? 'rgba(255,255,255,0.45)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
         drawBasket(P, x + w / 2, y + 170, 0.5, m === 'guide' ? ['tulip', null, 'daisy', null] : ['daisy', 'tulip', null, 'sunflower'], m === 'guide' ? 1 : -1);
         P.text(t, x + w / 2, y + 330, { size: 44, weight: 700 });
         P.text(d, x + w / 2, y + 400, { size: 28, color: C.sub, maxW: w - 40 });
@@ -614,7 +614,7 @@ export function startGame(E) {
       const types = Object.keys(st.flowers);
       types.forEach((t, k) => {
         const x = 1560, y = 200 + k * 220, sel = bk.pick === t, left = bk.left[t];
-        P.rect(x, y, 230, 200, 36, sel ? '#fff' : 'rgba(255,255,255,0.5)', sel ? C.green : 'rgba(255,255,255,0.95)', sel ? 7 : 3);
+        P.rect(x, y, 230, 200, 36, sel ? 'rgba(255,255,255,0.45)' : C.card, sel ? C.green : 'rgba(255,255,255,0.95)', sel ? 7 : 3);
         P.ctx.save(); if (!left) P.ctx.globalAlpha = 0.35; P.icon(FLOWERS[t].icon, x + 115, y + 80, 110); P.ctx.restore();
         P.text(`${FLOWERS[t].name} ${left}`, x + 115, y + 170, { size: 30, weight: 700, color: left ? C.ink : '#999' });
         P.hit('f' + t, x, y, 230, 200, () => basketPick(t), { disabled: !left || done, voice: [FLOWERS[t].name] });
@@ -854,7 +854,7 @@ export function startGame(E) {
       const st = flash ? flash.cell[t.idx] : {};
       const hov = P.hover === 't' && flash && flash.phase.startsWith('choose');
       const sel = st.sel || st.bsel;
-      P.rect(8, 8, 284, 284, 44, sel ? 'rgba(227,239,220,0.85)' : 'rgba(255,255,255,0.24)', sel || hov ? C.green : 'rgba(255,255,255,0.95)', sel || hov ? 8 : 3);
+      P.rect(8, 8, 284, 284, 44, sel ? 'rgba(227,239,220,0.6)' : 'rgba(255,255,255,0.24)', sel || hov ? C.green : 'rgba(255,255,255,0.95)', sel || hov ? 8 : 3);
       if (st.show) { P.circle(150, 150, 96, 'rgba(238,244,232,0.9)'); P.icon(st.show, 150, 150, 150); }
       if (st.bshow) drawGlyph(P.ctx, 'butterfly', st.show ? 225 : 150, st.show ? 80 : 150, st.show ? 90 : 150);
       if (st.bsel && !st.bshow) drawGlyph(P.ctx, 'butterfly', 150, 150, 90);
@@ -894,13 +894,13 @@ export function startGame(E) {
       const steps = ['花会出现几秒钟', '请记住它在哪一格', '在时间内指向那个格子'];
       steps.forEach((s, i) => {
         const x = 330 + i * 430, y = 300;
-        P.rect(x, y, 400, 300, 40, 'rgba(255,255,255,0.35)', 'rgba(255,255,255,0.95)', 3);
+        P.rect(x, y, 400, 300, 40, C.card, 'rgba(255,255,255,0.95)', 3);
         P.circle(x + 40, y + 40, 24, C.green); P.text(String(i + 1), x + 40, y + 42, { size: 30, weight: 700, color: '#fff' });
         if (i === 0) { P.circle(x + 200, y + 150, 90, '#eef4e8'); P.icon('anemone', x + 200, y + 150, 140); }
         else {
           for (let k = 0; k < 4; k++) {
             const cx = x + 140 + (k % 2) * 120, cy = y + 90 + Math.floor(k / 2) * 120;
-            P.rect(cx - 50, cy - 50, 100, 100, 18, 'rgba(255,255,255,0.58)', i === 2 && k === 1 ? C.green : '#e6e6e0', i === 2 && k === 1 ? 6 : 2);
+            P.rect(cx - 50, cy - 50, 100, 100, 18, C.card, i === 2 && k === 1 ? C.green : '#e6e6e0', i === 2 && k === 1 ? 6 : 2);
             if (i === 1 && k === 1) P.icon('anemone', cx, cy, 70);
           }
           if (i === 2) { P.circle(x + 350, y + 60, 34, '#fff', C.green, 6); P.text('5', x + 350, y + 62, { size: 34, weight: 700, color: C.green }); }
@@ -933,7 +933,7 @@ export function startGame(E) {
     open(P => {
       if (!flash) return;
       exitBtn(P, () => { stopFlashTimer(); flash = null; closeAll('闪光找花结束了'); });
-      P.rect(W - 280, 50, 220, 80, 40, 'rgba(255,255,255,0.42)', 'rgba(255,255,255,0.95)', 3);
+      P.rect(W - 280, 50, 220, 80, 40, C.card, 'rgba(255,255,255,0.95)', 3);
       P.text(`第${level}关`, W - 170, 92, { size: 36, weight: 700, color: C.green });
       P.glass(470, 40, 980, 120, 60);
       P.text(flashTitle(), W / 2, 101, { size: 48, weight: 700 });
@@ -942,7 +942,7 @@ export function startGame(E) {
         const left = Math.max(0, flash.dur - (performance.now() - flash.t0));
         const p = left / flash.dur, cx = 1700, cy = 560, r = 120;
         const col = flash.phase === 'show' ? C.green : (left < 3000 ? C.danger : C.blue);
-        P.circle(cx, cy, r + 26, 'rgba(255,255,255,0.32)', 'rgba(255,255,255,0.95)', 3);
+        P.circle(cx, cy, r + 26, C.card, 'rgba(255,255,255,0.95)', 3);
         P.ctx.lineCap = 'round'; P.ctx.lineWidth = 18;
         P.ctx.strokeStyle = 'rgba(0,0,0,0.08)'; P.ctx.beginPath(); P.ctx.arc(cx, cy, r, 0, Math.PI * 2); P.ctx.stroke();
         P.ctx.strokeStyle = col; P.ctx.beginPath(); P.ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); P.ctx.stroke();
@@ -950,7 +950,7 @@ export function startGame(E) {
         P.text(flash.phase === 'show' ? '记忆时间' : '剩余时间', cx, cy + 62, { size: 28, weight: 600, color: C.sub });
       }
       const tip = flash.phase === 'choose' ? (cfg.n > 1 ? `指向格子\n再按按钮（${flash.picks.length}/${cfg.n}）` : '指向格子\n再按按钮') : flash.phase === 'chooseB' ? '请选出蝴蝶\n停过的格子' : '';
-      if (tip) { P.rect(1540, 740, 320, 130, 36, 'rgba(255,255,255,0.35)', 'rgba(255,255,255,0.95)', 3); P.text(tip, 1700, 805, { size: 30, weight: 600, color: '#444', maxW: 300 }); }
+      if (tip) { P.rect(1540, 740, 320, 130, 36, C.card, 'rgba(255,255,255,0.95)', 3); P.text(tip, 1700, 805, { size: 30, weight: 600, color: '#444', maxW: 300 }); }
     }, placeOf('flash'), 'flashRun');
     // 칸 배치: 제목 아래(190px)부터 아래 끝(1020px)까지, 오른쪽 타이머를 피해서
     const gap = 0.035;
@@ -1028,7 +1028,7 @@ export function startGame(E) {
     flash = null;
     open(P => {
       exitBtn(P);
-      P.rect(W - 280, 50, 220, 80, 40, 'rgba(255,255,255,0.42)', 'rgba(255,255,255,0.95)', 3);
+      P.rect(W - 280, 50, 220, 80, 40, C.card, 'rgba(255,255,255,0.95)', 3);
       P.text(`第${lv}关`, W - 170, 92, { size: 36, weight: 700, color: C.green });
       P.glass(560, 110, 800, 800, 60);
       if (ok) { P.circle(W / 2, 255, 90, C.green); drawGlyph(P.ctx, 'check', W / 2, 255, 110); }
@@ -1090,7 +1090,7 @@ export function startGame(E) {
       ids.forEach((id, i) => {
         const c = i % 4, r = Math.floor(i / 4);
         const x = 300 + c * 335, y = 310 + r * 300, w = 310, h = 280, it = ITEMS[id], q = cart[id] || 0, hov = P.hover === id;
-        P.rect(x, y, w, h, 36, q ? 'rgba(227,239,220,0.9)' : hov ? '#fff' : 'rgba(255,255,255,0.5)', q || hov ? C.green : 'rgba(255,255,255,0.95)', q || hov ? 6 : 3);
+        P.rect(x, y, w, h, 36, q ? 'rgba(227,239,220,0.6)' : hov ? 'rgba(255,255,255,0.45)' : C.card, q || hov ? C.green : 'rgba(255,255,255,0.95)', q || hov ? 6 : 3);
         shopIcon(P, id, x + w / 2, y + 100, 150);
         P.text(it.name, x + w / 2, y + 195, { size: 34, weight: 700 });
         P.ctx.font = `700 30px ${FONT}`;
@@ -1116,7 +1116,7 @@ export function startGame(E) {
       const rowH = ent.length > 5 ? 96 : 116;
       ent.slice(0, 6).forEach(([id, q], i) => {
         const y = 220 + i * (rowH + 10), it = ITEMS[id];
-        P.rect(400, y, 1120, rowH, 28, 'rgba(255,255,255,0.58)');
+        P.rect(400, y, 1120, rowH, 28, C.card);
         shopIcon(P, id, 470, y + rowH / 2, rowH * 0.75);
         P.text(it.name, 540, y + rowH / 2, { size: 38, weight: 700, align: 'left' });
         drawGlyph(P.ctx, 'coin', 870, y + rowH / 2, 34);
@@ -1144,7 +1144,7 @@ export function startGame(E) {
       const rowH = ent.length > 4 ? 80 : 100;
       ent.slice(0, 6).forEach(([id, q], i) => {
         const y = 290 + i * (rowH + 12);
-        P.rect(160, y, 640, rowH, 24, 'rgba(255,255,255,0.58)');
+        P.rect(160, y, 640, rowH, 24, C.card);
         shopIcon(P, id, 220, y + rowH / 2, rowH * 0.7);
         P.text(ITEMS[id].name + (q > 1 ? ` ×${q}` : ''), 280, y + rowH / 2 + 2, { size: 34, weight: 700, align: 'left' });
         P.text(`${ITEMS[id].price}花币${q > 1 ? ' × ' + q : ''}`, 780, y + rowH / 2 + 2, { size: 30, align: 'right', color: C.sub });
@@ -1164,7 +1164,7 @@ export function startGame(E) {
       P.text('付款托盘', 930, 560, { size: 34, weight: 700, align: 'left' });
       P.text('放错的硬币点一下就能拿掉', 1110, 562, { size: 24, color: C.sub, align: 'left' });
       P.button('undo', 1530, 530, 230, 56, '拿掉一个', () => { cartPay.tray.pop(); cartPay.msg = ''; main.refresh(); }, { size: 26, disabled: !cartPay.tray.length, voice: ['拿掉', '拿掉一个'] });
-      P.rect(920, 590, 840, 200, 36, 'rgba(255,255,255,0.58)');
+      P.rect(920, 590, 840, 200, 36, C.card);
       cartPay.tray.slice(0, 14).forEach((v, i) => {
         const cx = 980 + (i % 7) * 78, cy = 640 + Math.floor(i / 7) * 90, hov = P.hover === 'tray' + i;
         P.circle(cx, cy, hov ? 40 : 36, C.gold, hov ? C.danger : C.goldDark, hov ? 5 : 4); P.text(String(v), cx, cy + 2, { size: 30, weight: 700, color: '#5a4310' });
@@ -1209,7 +1209,7 @@ export function startGame(E) {
       const st = ['查看购物清单', '记住要买的东西', '挑选物品并结算'];
       st.forEach((s, i) => {
         const x = 330 + i * 430, y = 300;
-        P.rect(x, y, 400, 300, 40, 'rgba(255,255,255,0.5)', 'rgba(255,255,255,0.95)', 3);
+        P.rect(x, y, 400, 300, 40, C.card, 'rgba(255,255,255,0.95)', 3);
         P.circle(x + 40, y + 40, 24, C.green); P.text(String(i + 1), x + 40, y + 42, { size: 30, weight: 700, color: '#fff' });
         if (i === 0) { P.rect(x + 90, y + 60, 220, 180, 24, '#fff'); P.icon('pot', x + 150, y + 110, 70); P.icon('seeds', x + 250, y + 110, 70); P.rect(x + 120, y + 175, 160, 14, 7, '#ddd'); P.rect(x + 120, y + 205, 110, 14, 7, '#ddd'); }
         if (i === 1) { P.circle(x + 200, y + 150, 90, '#eef4e8'); P.text('?', x + 200, y + 156, { size: 110, weight: 700, color: C.green }); }
@@ -1244,7 +1244,7 @@ export function startGame(E) {
       P.text('购物清单', W / 2, 250, { size: 34, weight: 700, color: C.green });
       shop.list.forEach((l, i) => {
         const y = 290 + i * (rowH + 16);
-        P.rect(610, y, 700, rowH, 28, 'rgba(255,255,255,0.58)');
+        P.rect(610, y, 700, rowH, 28, C.card);
         shopIcon(P, l.id, 700, y + rowH / 2, rowH * 0.72);
         P.text(ITEMS[l.id].name + (l.qty > 1 ? `  ${l.qty}个` : ''), 790, y + rowH / 2 + 2, { size: 44, weight: 700, align: 'left' });
       });
@@ -1271,7 +1271,7 @@ export function startGame(E) {
         const c = i % 3, r = Math.floor(i / 3);
         const x = 470 + c * 340, y = 320 + r * 300, w = 310, h = 280;
         const q = shop.picked[id] || 0, hov = P.hover === id;
-        P.rect(x, y, w, h, 36, q ? 'rgba(227,239,220,0.95)' : (hov ? '#fff' : 'rgba(255,255,255,0.58)'), q || hov ? C.green : 'rgba(255,255,255,0.95)', q || hov ? 7 : 3);
+        P.rect(x, y, w, h, 36, q ? 'rgba(227,239,220,0.6)' : (hov ? 'rgba(255,255,255,0.45)' : C.card), q || hov ? C.green : 'rgba(255,255,255,0.95)', q || hov ? 7 : 3);
         shopIcon(P, id, x + w / 2, y + 110, 140);
         P.text(ITEMS[id].name, x + w / 2, y + 235, { size: 36, weight: 700 });
         if (q) { P.circle(x + w - 40, y + 40, 28, C.green); if (shop.level === 3 && q > 1) P.text('×' + q, x + w - 40, y + 42, { size: 28, weight: 700, color: '#fff' }); else drawGlyph(P.ctx, 'check', x + w - 40, y + 40, 32); }
@@ -1284,7 +1284,7 @@ export function startGame(E) {
         }, { voice: [ITEMS[id].name] });
       });
       const m = Object.keys(shop.picked).length;
-      P.rect(470, 940, 420, 90, 45, 'rgba(255,255,255,0.58)');
+      P.rect(470, 940, 420, 90, 45, C.card);
       P.text(`${shop.list.length}个中选了${m}个`, 680, 986, { size: 38, weight: 700 });
       P.button('pay', 920, 940, 530, 90, '结算', () => shopPay(), { kind: 'primary', disabled: m === 0, voice: ['结算'] });
       if (shop.level === 3) P.text('需要好几个的话就多按几次', W / 2, 300 - 12, { size: 26, color: '#555' });
@@ -1305,7 +1305,7 @@ export function startGame(E) {
       const rowH = ent.length > 4 ? 80 : 100;
       ent.forEach(([id, q], i) => {
         const y = 290 + i * (rowH + 12);
-        P.rect(160, y, 640, rowH, 24, 'rgba(255,255,255,0.58)');
+        P.rect(160, y, 640, rowH, 24, C.card);
         shopIcon(P, id, 220, y + rowH / 2, rowH * 0.7);
         P.text(ITEMS[id].name + (q > 1 ? ` ×${q}` : ''), 280, y + rowH / 2 + 2, { size: 36, weight: 700, align: 'left' });
         P.text(`${ITEMS[id].price * q}花币`, 780, y + rowH / 2 + 2, { size: 34, align: 'right', color: C.sub });
@@ -1327,7 +1327,7 @@ export function startGame(E) {
       P.text('付款托盘', 930, 560, { size: 34, weight: 700, align: 'left' });
       P.text('放错的硬币点一下就能拿掉', 1110, 562, { size: 24, color: C.sub, align: 'left' });
       P.button('undo', 1530, 530, 230, 56, '拿掉一个', () => { shop.tray.pop(); shop.msg = ''; main.refresh(); }, { size: 26, disabled: !shop.tray.length, voice: ['拿掉', '拿掉一个'] });
-      P.rect(920, 590, 840, 200, 36, 'rgba(255,255,255,0.58)');
+      P.rect(920, 590, 840, 200, 36, C.card);
       shop.tray.slice(0, 14).forEach((v, i) => {
         const cx = 980 + (i % 7) * 78, cy = 640 + Math.floor(i / 7) * 90, hov = P.hover === 'tray' + i;
         P.circle(cx, cy, hov ? 40 : 36, C.gold, hov ? C.danger : C.goldDark, hov ? 5 : 4); P.text(String(v), cx, cy + 2, { size: 30, weight: 700, color: '#5a4310' });
@@ -1370,7 +1370,7 @@ export function startGame(E) {
       const show = ent.slice(0, 5);
       show.forEach(([id], i) => {
         const x = W / 2 - show.length * 95 + i * 190;
-        P.rect(x, 120, 170, 190, 30, 'rgba(255,255,255,0.58)');
+        P.rect(x, 120, 170, 190, 30, C.card);
         shopIcon(P, id, x + 85, 195, 100);
         P.text(ITEMS[id].name, x + 85, 285, { size: 26, weight: 700 });
         if (want[id]) { P.circle(x + 150, 128, 24, C.green); drawGlyph(P.ctx, 'check', x + 150, 128, 28); }
@@ -1546,7 +1546,7 @@ export function startGame(E) {
       P.text('要开新的坑位吗？', W / 2, 240, { size: 56, weight: 700 });
       P.text(`现在有${n}个坑位 · 可以开第${n + 1}个`, W / 2, 310, { size: 32, color: C.sub });
       const row = (y, draw, label, have, ok) => {
-        P.rect(560, y, 800, 130, 36, 'rgba(255,255,255,0.45)', ok ? 'rgba(255,255,255,0.95)' : C.danger, ok ? 3 : 4);
+        P.rect(560, y, 800, 130, 36, C.card, ok ? 'rgba(255,255,255,0.95)' : C.danger, ok ? 3 : 4);
         draw(640, y + 65);
         P.text(label, 720, y + 50, { size: 38, weight: 700, align: 'left' });
         P.text(have, 720, y + 95, { size: 28, color: ok ? C.sub : C.danger, align: 'left' });
@@ -1738,7 +1738,7 @@ export function startGame(E) {
       P.roundBtn('x', 1400, 240, 40, 'close', () => closePopup(), ['关闭', '取消']);
       Object.keys(FLOWERS).forEach((t, k) => {
         const x = 520 + k * 300, y = 330, n = inv('seed_' + t), hov = P.hover === t;
-        P.rect(x, y, 280, 330, 36, n ? (hov ? '#fff' : 'rgba(255,255,255,0.58)') : 'rgba(240,240,235,0.7)', hov && n ? C.green : 'rgba(255,255,255,0.95)', hov && n ? 7 : 3);
+        P.rect(x, y, 280, 330, 36, n ? (hov ? 'rgba(255,255,255,0.45)' : C.card) : 'rgba(240,240,235,0.3)', hov && n ? C.green : 'rgba(255,255,255,0.95)', hov && n ? 7 : 3);
         P.icon(FLOWERS[t].icon, x + 140, y + 130, 160);
         P.text(FLOWERS[t].name, x + 140, y + 250, { size: 42, weight: 700, color: n ? C.ink : '#aaa' });
         P.text(`${n}个`, x + 140, y + 300, { size: 30, color: C.sub });
@@ -1820,7 +1820,7 @@ export function startGame(E) {
       list.slice(0, 8).forEach((it, k) => {
         const x = 330 + (k % 4) * 320, y = 390 + Math.floor(k / 4) * 260, hov = P.hover === 'i' + k;
         const usable = it.id && (ITEMS[it.id].kind === 'use' || ITEMS[it.id].kind === 'seed' || !!ITEM_NEED[it.id]);
-        P.rect(x, y, 300, 240, 32, hov && usable ? '#fff' : 'rgba(255,255,255,0.58)', hov && usable ? C.green : 'rgba(255,255,255,0.95)', hov && usable ? 7 : 3);
+        P.rect(x, y, 300, 240, 32, hov && usable ? 'rgba(255,255,255,0.45)' : C.card, hov && usable ? C.green : 'rgba(255,255,255,0.95)', hov && usable ? 7 : 3);
         if (it.flower) P.icon(FLOWERS[it.flower].icon, x + 150, y + 95, 120); else shopIcon(P, it.id, x + 150, y + 95, 120);
         P.text(it.flower ? FLOWERS[it.flower].name : ITEMS[it.id].name, x + 150, y + 185, { size: 34, weight: 700 });
         P.text(`${it.n}${it.flower ? '朵' : '个'}`, x + 150, y + 222, { size: 26, color: C.sub });
@@ -1845,7 +1845,7 @@ export function startGame(E) {
   gardenBar.setView(P => {
     P.button('inv', 300, 20, 400, 110, '保管箱', () => { activeZone = 'garden'; inventory(); }, { size: 44, voice: ['保管箱'], dx: 30 });
     P.icon('storage', 400, 75, 86);
-    P.rect(200, 160, 600, 70, 35, 'rgba(255,255,255,0.58)');
+    P.rect(200, 160, 600, 70, 35, C.card);
     P.text('点发光的圆圈来种花吧', 500, 196, { size: 28, color: '#555' });
   });
 
@@ -1915,7 +1915,7 @@ export function startGame(E) {
       P.text('花园茶话会', W / 2, 150, { size: 64, weight: 700 });
       S.parties.slice(0, 3).forEach((p, k) => {
         const y = 220 + k * 210, hl = k === 0;
-        P.rect(510, y, 900, 190, 36, hl ? 'rgba(255,255,255,0.58)' : 'rgba(255,255,255,0.5)', 'rgba(255,255,255,0.95)', 3);
+        P.rect(510, y, 900, 190, 36, hl ? C.card : C.card, 'rgba(255,255,255,0.95)', 3);
         P.text(p.when, 550, y + 50, { size: hl ? 46 : 38, weight: 700, align: 'left' });
         P.text(`主题：${p.topic}`, 550, y + 105, { size: 32, align: 'left' });
         p.friends.forEach((f, j) => { const n = NPCS.find(x => x.k === f) || { color: '#e3d9f2' }; P.circle(570 + j * 50, y + 155, 24, n.color, '#fff', 3); P.text(f, 570 + j * 50, y + 157, { size: 24, weight: 700 }); });
@@ -1936,10 +1936,10 @@ export function startGame(E) {
       P.roundBtn('back', 190, 190, 44, 'exit', () => teaEntry(), ['后退', '离开']);
       P.text('开茶话会', 260, 180, { size: 54, weight: 700, align: 'left' });
       P.text('只要选时间、主题和朋友就可以了', 262, 238, { size: 30, color: C.sub, align: 'left' });
-      const col = (x, t) => { P.rect(x, 290, 520, 560, 36, 'rgba(255,255,255,0.5)', 'rgba(255,255,255,0.95)', 3); P.text(t, x + 40, 335, { size: 34, weight: 700, align: 'left' }); };
+      const col = (x, t) => { P.rect(x, 290, 520, 560, 36, C.card, 'rgba(255,255,255,0.95)', 3); P.text(t, x + 40, 335, { size: 34, weight: 700, align: 'left' }); };
       col(160, '1  选择时间'); col(700, '2  选择主题'); col(1240, '3  选择朋友');
       times.forEach((t, k) => P.button('t' + k, 200, 390 + k * 110, 440, 86, t, () => { host.time = k; main.refresh(); }, { kind: host.time === k ? 'chipOn' : 'secondary', size: 32 }));
-      P.rect(740, 390, 440, 300, 30, 'rgba(255,255,255,0.58)');
+      P.rect(740, 390, 440, 300, 30, C.card);
       P.circle(960, 510, 100, '#eef4e8'); P.icon(TOPICS[host.topic][1], 960, 510, 150);
       P.text(TOPICS[host.topic][0], 960, 730, { size: 38, weight: 700 });
       P.button('nt', 740, 770, 440, 70, '看看别的主题', () => { host.topic = (host.topic + 1) % TOPICS.length; main.refresh(); }, { size: 30, voice: ['别的主题'] });
@@ -1981,7 +1981,7 @@ export function startGame(E) {
         const lv = Math.min(1, (E.voiceLevel || 0) * 9);
         for (let k = 0; k < 7; k++) { const h = 16 + 50 * Math.max(0.1, lv * (0.6 + 0.4 * Math.sin(k * 1.7 + performance.now() / 120))); P.rect(1300 + k * 20, 752 - h / 2, 12, h, 6, C.green); }
       }
-      if (tea && tea.sub) { P.rect(260, 815, 1400, 90, 45, 'rgba(255,255,255,0.58)'); P.text(tea.sub, W / 2, 861, { size: 34, color: '#333', maxW: 1340 }); }
+      if (tea && tea.sub) { P.rect(260, 815, 1400, 90, 45, C.card); P.text(tea.sub, W / 2, 861, { size: 34, color: '#333', maxW: 1340 }); }
       // 회의처럼: 마이크는 계속 켜져 있고, 음소거와 끝내기만 있어요
       P.button('mute', 560, 925, 380, 100, muted ? '打开麦克风' : '关闭麦克风', () => { tea.muted = !tea.muted; E.openMic(!tea.muted); E.toast(tea.muted ? '已关闭麦克风' : '已打开麦克风', false); tea.redraw(); }, { size: 36, voice: [], dx: 24 });
       drawGlyph(P.ctx, muted ? 'micOff' : 'micOn', 625, 975, 46);
@@ -2057,7 +2057,7 @@ export function startGame(E) {
       P.text('会给家人发送邀请通知', W / 2, 295, { size: 34, color: C.sub });
       [['女儿', '#e3d9f2'], ['儿子', '#d6ead0']].forEach(([f, col], k) => {
         const y = 360 + k * 210;
-        P.rect(510, y, 900, 180, 36, 'rgba(255,255,255,0.58)');
+        P.rect(510, y, 900, 180, 36, C.card);
         P.circle(610, y + 90, 64, col, '#fff', 4); P.text(f, 610, y + 93, { size: f.length > 1 ? 40 : 50, weight: 700 });
         P.text(f, 710, y + 92, { size: 44, weight: 600, align: 'left' });
         const done = S.invited[f];
@@ -2093,11 +2093,11 @@ export function startGame(E) {
       P.text('卖掉花园里种的花，换花币', W / 2, 205, { size: 32, color: C.sub });
       P.coinChip(1380, 100, S.coins);
       // 내 꽃
-      P.rect(320, 250, 1280, 150, 30, 'rgba(255,255,255,0.58)');
+      P.rect(320, 250, 1280, 150, 30, C.card);
       P.text('我的花', 360, 325, { size: 36, weight: 700, align: 'left' });
       Object.keys(FLOWERS).forEach((t, k) => { P.icon(FLOWERS[t].icon, 560 + k * 320, 325, 100); P.text(`${FLOWERS[t].name} ${S.flowers[t] || 0}朵`, 620 + k * 320, 312, { size: 34, align: 'left' }); if (wildOf(t)) P.text(`户外花园的花 ${wildOf(t)} 朵`, 620 + k * 320, 356, { size: 24, color: C.sub, align: 'left' }); });
       // 오늘의 주문 1: 아무 꽃
-      P.rect(320, 430, 1280, 200, 30, 'rgba(255,255,255,0.58)');
+      P.rect(320, 430, 1280, 200, 30, C.card);
       P.text('今天收任意花3朵', 360, 495, { size: 42, weight: 700, align: 'left' });
       P.text(`每朵${PRICE}花币 · 什么花都可以`, 360, 560, { size: 30, color: C.sub, align: 'left' });
       P.button('any', 1270, 490, 290, 90, '卖3朵', () => {
@@ -2107,7 +2107,7 @@ export function startGame(E) {
         E.toast(`卖了3朵花，花币 +${3 * PRICE}`); marketScreen(); if (quest) { quest.did = quest.did || {}; quest.did.sold = true; } qev('market');
       }, { kind: 'primary', disabled: total < 3, size: 36, voice: ['3朵', '任意花'] });
       // 오늘의 주문 2: 정해진 꽃
-      P.rect(320, 660, 1280, 200, 30, 'rgba(255,255,255,0.58)');
+      P.rect(320, 660, 1280, 200, 30, C.card);
       P.icon(wf.icon, 400, 760, 110);
       P.text(`今天收${wf.name}${want.n}朵`, 480, 725, { size: 42, weight: 700, align: 'left' });
       P.text(`每朵${WISH_PRICE}花币 · 在保管箱里找${wf.name}来卖`, 480, 790, { size: 30, color: C.sub, align: 'left' });
@@ -2133,7 +2133,7 @@ export function startGame(E) {
       P.text('花的心愿', 360, 300, { size: 36, weight: 700, color: C.green, align: 'left' });
       S.wishes.slice(0, 3).forEach((w, k) => {
         const y = 330 + k * 150, f = FLOWERS[w.type];
-        P.rect(350, y, 1220, 132, 32, 'rgba(255,255,255,0.42)', 'rgba(255,255,255,0.95)', 3);
+        P.rect(350, y, 1220, 132, 32, C.card, 'rgba(255,255,255,0.95)', 3);
         P.circle(430, y + 66, 46, w.from === '女儿' ? '#e3d9f2' : '#d6ead0'); P.text(w.from, 430, y + 69, { size: w.from.length > 1 ? 28 : 34, weight: 700 });
         P.icon(f.icon, 530, y + 66, 80);
         P.text(`“想要${w.n}朵${f.name}”`, 590, y + 48, { size: 36, weight: 600, align: 'left' });
@@ -2148,7 +2148,7 @@ export function startGame(E) {
       P.text('信', 360, ly, { size: 36, weight: 700, color: C.green, align: 'left' });
       S.letters.slice(0, 2).forEach((l, k) => {
         const y = ly + 30 + k * 120;
-        P.rect(350, y, 1220, 104, 30, 'rgba(255,255,255,0.42)', 'rgba(255,255,255,0.95)', 3);
+        P.rect(350, y, 1220, 104, 30, C.card, 'rgba(255,255,255,0.95)', 3);
         P.text(l.from, 380, y + 52, { size: 30, weight: 700, align: 'left', color: C.greenDark });
         const fr = FRIENDS.find(f => f.name === l.from);
         P.text(l.text, 540, y + 52, { size: 28, align: 'left', maxW: fr ? 780 : 1000 });
@@ -2190,7 +2190,7 @@ export function startGame(E) {
       P.text(`去朋友的花园串门，可以拿走开着的花。每位朋友每天最多 ${STEAL_MAX} 朵`, 532, 235, { size: 28, color: C.sub, align: 'left' });
       FRIENDS.forEach((f, k) => {
         const y = 300 + k * 190, n = st.n[f.id] || 0, b = bloomsOf(friendSlots(f));
-        P.rect(350, y, 1220, 160, 36, 'rgba(255,255,255,0.45)', 'rgba(255,255,255,0.95)', 3);
+        P.rect(350, y, 1220, 160, 36, C.card, 'rgba(255,255,255,0.95)', 3);
         P.circle(450, y + 80, 56, f.color); P.text(f.short, 450, y + 84, { size: 46, weight: 700 });
         P.text(`${f.name}的花园`, 540, y + 58, { size: 42, weight: 700, align: 'left' });
         P.text(`开着的花 ${b} 朵 · 今天拿了 ${n}/${STEAL_MAX}`, 540, y + 112, { size: 30, color: C.sub, align: 'left' });
@@ -2205,7 +2205,7 @@ export function startGame(E) {
   function paintVisitTag() {
     const f = visit.f, n = stealDay().n[f.id] || 0;
     visitTag.setView(P => {
-      P.glass(8, 8, 984, 284, 60, 'rgba(255,255,255,0.55)');
+      P.glass(8, 8, 984, 284, 60, C.glass);
       P.circle(110, 110, 62, f.color); P.text(f.short, 110, 114, { size: 52, weight: 700 });
       P.text(`${f.name}的花园`, 200, 88, { size: 50, weight: 700, align: 'left' });
       P.text(`点开着的花就能拿走 · 今天 ${n}/${STEAL_MAX}`, 200, 148, { size: 30, color: C.sub, align: 'left' });
@@ -2348,7 +2348,7 @@ export function startGame(E) {
       ctx.font = `700 40px ${FONT}`; const w = ctx.measureText(en.label).width + 48;
       ctx.fillStyle = hov ? C.green : 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.roundRect(CW / 2 - w / 2, 288, w, 70, 35); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3; ctx.stroke();
-      ctx.fillStyle = hov ? '#fff' : C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(en.label, CW / 2, 324);
+      ctx.fillStyle = hov ? 'rgba(255,255,255,0.45)' : C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(en.label, CW / 2, 324);
       tex.needsUpdate = true;
     };
     paint(false);
@@ -2450,7 +2450,7 @@ export function startGame(E) {
       if (key === 'places') {
         const L = [['ic_flowers', '照料花园', '种花、养花'], ['anemone', '训练空间', '做记忆训练'], ['ic_market', '花市场', '卖自己种的花'], ['watering_can', '记忆花店', '买种子和工具'], ['ic_tea', '花园茶话会', '和家人聊聊天'], ['ic_mr', '户外花园', '在房间里摘花']];
         L.forEach((it, k) => { const x = 560 + (k % 3) * 450, y = 360 + Math.floor(k / 3) * 220;
-          P.circle(x - 130, y, 70, '#f8f6ef'); P.icon(it[0], x - 130, y, 110);
+          P.circle(x - 130, y, 70, 'rgba(255,255,255,0.45)'); P.icon(it[0], x - 130, y, 110);
           P.text(it[1], x - 40, y - 24, { size: 38, weight: 700, align: 'left' }); P.text(it[2], x - 40, y + 30, { size: 30, color: C.sub, align: 'left' }); });
         P.text(T[1], W / 2, 770, { size: 36, color: C.ink, maxW: 1240 });
       } else if (key === 'care') {
@@ -2458,7 +2458,7 @@ export function startGame(E) {
         P.text(T[1], W / 2, 660, { size: 40, color: C.ink, maxW: 1240 });
       } else if (key === 'hello' || key === 'end') {
         const ix = vr && key === 'hello' ? W / 2 - 260 : W / 2;
-        P.circle(ix, 410, 120, '#f8f6ef'); P.icon(key === 'end' ? 'ic_flowers' : 'anemone', ix, 410, 190);
+        P.circle(ix, 410, 120, 'rgba(255,255,255,0.45)'); P.icon(key === 'end' ? 'ic_flowers' : 'anemone', ix, 410, 190);
         if (vr && key === 'hello') drawController(P.ctx, W / 2 + 150, 360, 'R', 'trigger', 0.85);
         P.text(T[1], W / 2, 660, { size: 40, color: C.ink, maxW: 1240 });
       } else {
@@ -2626,7 +2626,7 @@ export function startGame(E) {
       P.text('恭喜！新手指南全部完成了', W / 2, 300, { size: 56, weight: 700 });
       P.text('花园里的地方都逛过了。这些是你做过的事情。', W / 2, 365, { size: 32, color: C.sub });
       L.forEach((it, k) => { const row = Math.floor(k / 5), n = row ? L.length - 5 : 5, x = W / 2 + ((k % 5) - (n - 1) / 2) * 250, y = 470 + row * 170;
-        P.circle(x, y, 52, '#f8f6ef'); P.icon(it[0], x, y, 80);
+        P.circle(x, y, 52, 'rgba(255,255,255,0.45)'); P.icon(it[0], x, y, 80);
         P.text(it[1], x, y + 82, { size: 26, weight: 700 }); });
       P.text('指南过程中用掉的花币和物品，都已经恢复成原来的样子了。现在可以在自己的花园里自由玩了。', W / 2, 820, { size: 32, color: C.ink, maxW: 1150 });
       P.button('go', 610, 890, 700, 105, '开始逛花园', () => closeAll(), { kind: 'primary', size: 40, voice: ['开始', '四处看看'] });
@@ -2640,7 +2640,7 @@ export function startGame(E) {
     // 순서와 다르게 이미 해 둔 돌보기는 바로 넘어감
     if (NEED_STEPS.includes(q.k) && quest.did && quest.did[q.k]) { setTimeout(() => qev(q.k), 300); return; }
     guideCard.setView(P => {
-      P.glass(10, 10, 1180, 310, 50, 'rgba(255,255,255,0.55)');
+      P.glass(10, 10, 1180, 310, 50, C.glass);
       P.ctx.fillStyle = C.green; P.ctx.beginPath(); P.ctx.roundRect(40, 34, 270, 54, 27); P.ctx.fill();
       P.text(`新手指南 ${quest.i + 1} / ${QUEST.length}`, 175, 62, { size: 28, weight: 700, color: '#fff' });
       P.text(q.title, 340, 62, { size: 44, weight: 700, align: 'left' });

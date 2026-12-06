@@ -29,8 +29,8 @@ void main(){
 export const FONT = '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
 export const C = {
   green: '#6b9a5b', greenDark: '#4f7d42', greenSoft: '#e3efdc', ink: '#2b2b2b', sub: '#6c6c6c',
-  glass: 'rgba(255,255,255,0.2)', glassEdge: 'rgba(255,255,255,0.95)', card: 'rgba(255,255,255,0.48)',
-  pill: 'rgba(255,255,255,0.4)', gold: '#f2c14e', goldDark: '#d29a1e', blue: '#5a9bd8', danger: '#c86a5a',
+  glass: 'rgba(255,255,255,0.2)', glassEdge: 'rgba(255,255,255,0.95)', card: 'rgba(255,255,255,0.24)',
+  pill: 'rgba(255,255,255,0.24)', gold: '#f2c14e', goldDark: '#d29a1e', blue: '#5a9bd8', danger: '#c86a5a',
   badge: '#f6d77a', lock: '#b9b9b9'
 };
 
@@ -267,7 +267,7 @@ export class Panel {
     let fill = kind === 'primary' ? C.green : (kind === 'chipOn' ? C.green : C.pill);
     let tc = (kind === 'primary' || kind === 'chipOn') ? '#ffffff' : C.ink;
     if (o.disabled) { fill = 'rgba(235,235,230,0.5)'; tc = '#a6a6a6'; }
-    else if (hov) fill = kind === 'primary' || kind === 'chipOn' ? C.greenDark : '#ffffff';
+    else if (hov) fill = kind === 'primary' || kind === 'chipOn' ? C.greenDark : 'rgba(255,255,255,0.45)';
     const s = prs ? 0.96 : 1;
     const cx = x + w / 2, cy = y + h / 2, ww = w * s, hh = h * s;
     const ctx = this.ctx;
@@ -286,7 +286,7 @@ export class Panel {
   // 둥근 아이콘 버튼 (뒤로/나가기)
   roundBtn(id, cx, cy, r, glyph, cb, voice) {
     const hov = this.hover === id;
-    this.circle(cx, cy, r, hov ? '#ffffff' : C.pill, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 5 : 3);
+    this.circle(cx, cy, r, hov ? 'rgba(255,255,255,0.45)' : C.pill, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 5 : 3);
     drawGlyph(this.ctx, glyph, cx, cy, r * 1.1);
     this.hit(id, cx - r, cy - r, 2 * r, 2 * r, cb, { voice });
   }
@@ -298,7 +298,7 @@ export class Panel {
   }
   // 아래쪽 음성 안내 알약
   hint(str, y, w = 760) {
-    this.rect(this.W / 2 - w / 2, y, w, 64, 32, 'rgba(255,255,255,0.45)', 'rgba(255,255,255,0.95)', 3);
+    this.rect(this.W / 2 - w / 2, y, w, 64, 32, C.card, 'rgba(255,255,255,0.95)', 3);
     this.text(str, this.W / 2, y + 33, { size: 30, weight: 500, color: '#555' });
   }
   badge(str, cx, cy, fill = C.badge, color = '#5a4a12') {

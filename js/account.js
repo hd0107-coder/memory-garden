@@ -1,5 +1,5 @@
 // 기억정원 · 계정 (연습판: 이 기기 안에만 저장돼요)
-import { setUserKey } from './data.js?v=49';
+import { setUserKey } from './data.js?v=50';
 
 const AK = 'mg_accounts_ko', CK = 'mg_user_ko';
 const NAMES = ['해바라기', '튤립', '데이지', '장미', '국화'];
