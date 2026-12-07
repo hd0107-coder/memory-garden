@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=51';
-import { loadState, saveState } from './data.js?v=51';
-import { startGame } from './game.js?v=51';
-import { accountGate } from './account.js?v=51';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=52';
+import { loadState, saveState } from './data.js?v=52';
+import { startGame } from './game.js?v=52';
+import { accountGate } from './account.js?v=52';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -1023,7 +1023,7 @@ async function loadBakedMaterials() {
 const MODELS = [
   ['static_hd', 14], ['plants_right', 3.1], ['plants_backleft', 3.2], ['plants_left', 2.1], ['plants_gate', 0.6],
   ['plants_pots', 0.55], ['plants_cottageA', 0.45], ['plants_gathering', 0.33], ['plants_cottageB', 0.32],
-  ['trees', 0.06], ['clouds', 0.01], ['growth', 0.36]
+  ['trees', 0.06], ['clouds', 0.01], ['growth', 0.36], ['flowers', 0.33]
 ];
 const ICONS = ['rose', 'hydrangea', 'anemone', 'poppy', 'daffodil', 'iris', 'tulip', 'daisy', 'sunflower', 'tulip_bud',
   'wheelbarrow', 'sieve', 'kneeling_pad', 'hose', 'hand_fork', 'gloves', 'fertilizer', 'watering_can', 'basket', 'soil',
@@ -1057,7 +1057,7 @@ async function boot() {
   })));
   // 구운 장면: 빛 계산 없이 표시
   for (const [name] of MODELS) {
-    if (name === 'growth') continue;
+    if (name === 'growth' || name === 'flowers') continue;
     const root = results[name].scene;
     root.traverse(o => {
       if (!o.isMesh) return;
@@ -1090,7 +1090,14 @@ async function boot() {
     if (name === 'clouds') buildClouds(root); else scene.add(root);
     if (name.startsWith('plants_')) E._plantRoots.push(root);
   }
-  E.growthScene = results.growth.scene;
+  // 자라는 모델: 새싹은 growth.glb, 꽃(봉오리·활짝)은 Blender에서 꽃대에 맞춘 flowers.glb
+  {
+    const gs = results.growth.scene, drop = [];
+    gs.traverse(o => { if (o.isMesh && !o.name.startsWith('Seedling')) drop.push(o); });
+    drop.forEach(o => o.parent.remove(o));
+    E.growthScene = new THREE.Group();
+    E.growthScene.add(gs, results.flowers.scene);
+  }
   E.growthScene.updateMatrixWorld(true);
   $('loading').classList.add('hidden');
   await acctReady;
