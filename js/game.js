@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=58';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=58';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=59';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=59';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -560,7 +560,7 @@ export function startGame(E) {
       col(720, '도구', '한 번 사면 계속 쓸 수 있어요', st.tools.map(id => ({ name: ITEMS[id].name, line: inv(id) ? '가지고 있어요' : '없어요', ok: !!inv(id), draw: (x, y) => shopIcon(P, id, x, y, 90) })));
       col(1220, '꾸미기 재료', '바구니를 만들 때마다 써요', Object.entries(st.use).map(([id, n]) => ({ name: `${ITEMS[id].name} ${n}개`, line: `내 ${ITEMS[id].name}: ${inv(id)}개`, ok: inv(id) >= n, draw: (x, y) => shopIcon(P, id, x, y, 90) })));
       if (!miss.length) {
-        P.button('make', 560, 840, 800, 110, '재료가 모두 있어요 · 만들기 시작', () => basketMode(id), { kind: 'primary', size: 40, voice: ['만들기', '시작'] });
+        P.button('make', 560, 840, 800, 110, '재료가 모두 있어요 · 만들기 시작', () => basketMake(id, 'guide'), { kind: 'primary', size: 40, voice: ['만들기', '시작'] });
       } else {
         const needShop = miss.some(m => m.kind !== 'flower'), needFlower = miss.some(m => m.kind === 'flower');
         P.text('부족한 것을 잘 기억해 두세요. 가게와 꽃밭에서는 목록을 보여 주지 않아요', W / 2, 838, { size: 30, weight: 600, color: C.greenDark });
@@ -751,7 +751,8 @@ export function startGame(E) {
   }
   function placeFlower(f, sl, k) {
     const r = Math.hypot(sl.x, sl.z), tilt = r > 0.01 ? 0.38 : 0.05;
-    f.position.set(sl.x, 0.13 * BS - (f.userData.sink || 0) * 0.8, sl.z);
+    // 줄기 끝이 바구니 바닥 위에서 멈추게 (바구니 밖으로 나오지 않게)
+    f.position.set(sl.x, 0.13 * BS - Math.min((f.userData.sink || 0) * 0.8, 0.13 * BS - 0.03), sl.z);
     f.rotation.set(r > 0.01 ? (sl.z / r) * tilt : 0, (k * 1.7) % 6.28, r > 0.01 ? -(sl.x / r) * tilt : 0, 'XZY');
   }
   function b3Show(n) {

@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=58';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=58';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=59';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=59';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -560,7 +560,7 @@ export function startGame(E) {
       col(720, '工具', '买一次就能一直用', st.tools.map(id => ({ name: ITEMS[id].name, line: inv(id) ? '已经有了' : '没有', ok: !!inv(id), draw: (x, y) => shopIcon(P, id, x, y, 90) })));
       col(1220, '装饰材料', '每次做花篮都要用', Object.entries(st.use).map(([id, n]) => ({ name: `${ITEMS[id].name} ${n}个`, line: `我的${ITEMS[id].name}：${inv(id)}个`, ok: inv(id) >= n, draw: (x, y) => shopIcon(P, id, x, y, 90) })));
       if (!miss.length) {
-        P.button('make', 560, 840, 800, 110, '材料都齐了 · 开始制作', () => basketMode(id), { kind: 'primary', size: 40, voice: ['制作', '开始'] });
+        P.button('make', 560, 840, 800, 110, '材料都齐了 · 开始制作', () => basketMake(id, 'guide'), { kind: 'primary', size: 40, voice: ['制作', '开始'] });
       } else {
         const needShop = miss.some(m => m.kind !== 'flower'), needFlower = miss.some(m => m.kind === 'flower');
         P.text('请记住缺少的东西。在商店和花田里不会再显示清单', W / 2, 838, { size: 30, weight: 600, color: C.greenDark });
@@ -751,7 +751,8 @@ export function startGame(E) {
   }
   function placeFlower(f, sl, k) {
     const r = Math.hypot(sl.x, sl.z), tilt = r > 0.01 ? 0.38 : 0.05;
-    f.position.set(sl.x, 0.13 * BS - (f.userData.sink || 0) * 0.8, sl.z);
+    // 줄기 끝이 바구니 바닥 위에서 멈추게 (바구니 밖으로 나오지 않게)
+    f.position.set(sl.x, 0.13 * BS - Math.min((f.userData.sink || 0) * 0.8, 0.13 * BS - 0.03), sl.z);
     f.rotation.set(r > 0.01 ? (sl.z / r) * tilt : 0, (k * 1.7) % 6.28, r > 0.01 ? -(sl.x / r) * tilt : 0, 'XZY');
   }
   function b3Show(n) {
