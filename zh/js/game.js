@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=57';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=57';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=58';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=58';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -2442,9 +2442,9 @@ export function startGame(E) {
   function settings() {
     const st = S.settings;
     open(P => {
-      P.glass(460, 50, 1000, 980, 60);
-      P.icon('settings_gear', 590, 130, 96);
-      P.text('设置', 660, 130, { size: 60, weight: 700, align: 'left' });
+      P.glass(460, 30, 1000, 1020, 60);
+      P.icon('settings_gear', 590, 105, 90);
+      P.text('设置', 660, 105, { size: 60, weight: 700, align: 'left' });
       const touch = id => { if (quest && QUEST[quest.i] && QUEST[quest.i].k === 'set') (quest.setTouched = quest.setTouched || {})[id] = true; };
       const row = (y, id, label, opts, cur, set) => {
         P.text(label, 540, y + 30, { size: 34, weight: 600, align: 'left' });
@@ -2465,12 +2465,13 @@ export function startGame(E) {
         const hx = 530, hw = 860;
         P.hit(id, hx, ty - 50, hw, 100, ux => { if (ux == null) return; set(Math.max(0, Math.min(1, (hx + ux * hw - x0) / (x1 - x0)))); touch(id); E.save(); main.refresh(); }, { slider: true, voice: [] });
       };
-      row(190, 'night', '花园时间', ['白天', '夜晚'], st.night ? 1 : 0, k => { st.night = !!k; E.setNight(st.night); });
-      row(330, 'tts', '语音提示（会读出文字）', ['开', '关'], st.tts ? 0 : 1, k => { st.tts = !k; if (k && window.speechSynthesis) speechSynthesis.cancel(); else E.say('已打开语音提示'); });
-      slider(470, 'walk', '走路速度', E.walkK(), ['慢', '快'], v => st.walk = v);
-      slider(650, 'vol', '背景音乐音量', st.vol == null ? 0.6 : st.vol, ['小（关闭）', '大'], v => E.setBgmVol(v));
-      P.button('reset', 540, 905, 300, 84, '恢复初始状态', () => resetConfirm(), { size: 28 });
-      P.button('ok', 860, 905, 520, 84, '确认（保存修改）', () => {
+      row(150, 'night', '花园时间', ['白天', '夜晚'], st.night ? 1 : 0, k => { st.night = !!k; E.setNight(st.night); });
+      row(280, 'tts', '语音提示（会读出文字）', ['开', '关'], st.tts ? 0 : 1, k => { st.tts = !k; if (k && window.speechSynthesis) speechSynthesis.cancel(); else E.say('已打开语音提示'); });
+      slider(410, 'walk', '走路速度', E.walkK(), ['慢', '快'], v => st.walk = v);
+      slider(570, 'vol', '背景音乐音量', st.vol == null ? 0.6 : st.vol, ['小（关闭）', '大'], v => E.setBgmVol(v));
+      row(745, 'ray', '点击线颜色（选一个看得清的颜色）', E.RAY_COLORS.map(c => c[0]), st.ray || 0, k => { st.ray = k; E.setRayColor(k); });
+      P.button('reset', 540, 925, 300, 84, '恢复初始状态', () => resetConfirm(), { size: 28 });
+      P.button('ok', 860, 925, 520, 84, '确认（保存修改）', () => {
         if (quest && QUEST[quest.i] && QUEST[quest.i].k === 'set' && SET_ROWS.some(r => !(quest.setTouched || {})[r[0]])) { E.toast('还有没点过的一行。请跟着橙色标记点一下'); return; }
         if (quest && QUEST[quest.i] && QUEST[quest.i].k === 'set' && st.night) { E.toast('请先点“白天”，让花园重新亮起来'); return; }
         E.save(); closeAll(); E.toast('设置已保存'); qev('set');
@@ -3126,5 +3127,6 @@ export function startGame(E) {
   startPose();
   E.refreshWatch();
   if (S.settings.night) E.setNight(true);
+  if (E.setRayColor) E.setRayColor(S.settings.ray || 0);
   window.MG_game = { friendsScreen, visitStart: k => visitStart(FRIENDS[k || 0]), visitEnd, _slotPos: i => { const v = slotObjs[i].root.getWorldPosition(new THREE.Vector3()); return [v.x, v.y, v.z]; }, _upd: i => updateSlot(i), celebrate, questFinish, questStop, _S: () => S, questStart, _quest: () => quest, qev: k => qev(k), tutorial, _tut: () => tut, trainingArea, flashStart, shopStart, _cur: () => current, _sell: { sellableTotal, sellFlower, wildLeft, sellableOf, loginBonus }, mrInfo, mrBegin, _mr: () => mr, _mrPick: k => mrPick(mr.items[k]), customSetup, cartView, _sel: (i, c) => slotSelect(i, c), _apply: (i, k, it) => applyNeed(i, k, it), plantInfo, _b3slot: k => basketSlot(k), _bk: () => bk, basketStart, basketCheck, basketMake, basketDone, shopBuy, unlockPanel, plantInfo, _flashResult: (ok) => { flash = { level: 3 }; flashResult(ok, false); }, mainMenu, trainingArea, flashStart, shopStart, teaEntry, marketScreen, settings, mailScreen, inventory, guideTo, arrive: id => arrive(ZONES[id]), ZONES };
 }

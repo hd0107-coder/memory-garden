@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=57';
-import { loadState, saveState } from './data.js?v=57';
-import { startGame } from './game.js?v=57';
-import { accountGate } from './account.js?v=57';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=58';
+import { loadState, saveState } from './data.js?v=58';
+import { startGame } from './game.js?v=58';
+import { accountGate } from './account.js?v=58';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -388,6 +388,46 @@ function attachWatch(i) {
 // 마우스 (화면 모드)
 const mouse = { kind: 'mouse', ndc: new THREE.Vector2(0, 0), hover: null, hit: null, active: false, dot: null };
 pointers.push(mouse);
+// 화면 모드에서도 VR처럼: 오른손 컨트롤러에서 가리키는 곳까지 빛줄기가 나가요
+const deskRay = (() => {
+  const g = new THREE.Group(); g.visible = false;
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.11, 16), new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.6 }));
+  handle.rotation.x = Math.PI / 2; handle.position.z = 0.04; g.add(handle);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.6 }));
+  g.add(knob);
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.004, 1, 10, 1, true).translate(0, 0.5, 0).rotateX(Math.PI / 2), beamMat);
+  beam.renderOrder = 98; scene.add(beam);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
+  dot.renderOrder = 99; scene.add(dot);
+  camera.add(g); g.position.set(0.16, -0.17, -0.32);
+  return { g, beam, beamMat, dot };
+})();
+const _rs = new THREE.Vector3(), _re = new THREE.Vector3();
+function deskRayFrame() {
+  const on = !E.inXR() && mouse.active;
+  deskRay.g.visible = deskRay.beam.visible = deskRay.dot.visible = on;
+  renderer.domElement.style.cursor = on ? 'none' : '';
+  if (!on) return;
+  raycaster.setFromCamera(mouse.ndc, camera);
+  const h = mouse.hit;
+  if (h) _re.copy(h.point); else _re.copy(raycaster.ray.origin).addScaledVector(raycaster.ray.direction, 4);
+  deskRay.g.updateMatrixWorld(); deskRay.g.getWorldPosition(_rs);
+  const len = _rs.distanceTo(_re);
+  deskRay.beam.position.copy(_rs); deskRay.beam.lookAt(_re); deskRay.beam.scale.set(1, 1, len);
+  deskRay.g.lookAt(_re);
+  deskRay.dot.position.copy(_re);
+  // 멀수록 점을 조금 키워서 잘 보이게
+  camera.getWorldPosition(_rs);
+  deskRay.dot.scale.setScalar(Math.min(4, Math.max(1, _rs.distanceTo(_re) * 0.5)));
+}
+// 클릭 선 색 (설정에서 고름)
+E.RAY_COLORS = [['白色', 0xffffff], ['黄色', 0xffd21f], ['橙色', 0xff7a1a], ['蓝色', 0x2f86ff]];
+E.setRayColor = k => {
+  const c = (E.RAY_COLORS[k] || E.RAY_COLORS[0])[1];
+  for (const p of pointers) { if (p.line) p.line.material.color.setHex(c); if (p.dot) p.dot.material.color.setHex(c); }
+  deskRay.beamMat.color.setHex(c); deskRay.dot.material.color.setHex(c);
+};
 
 // 들고 있는 물건 (비료, 물뿌리개, 씨앗)
 const carrySprite = new Bubble(200, 200, 0.14);
@@ -775,6 +815,7 @@ renderer.setAnimationLoop(() => {
   fireflyFrame(now / 1000);
   const list = interactiveList();
   for (const p of pointers) updatePointer(p, list);
+  deskRayFrame();
   // 순간 이동 표시
   const tp = pointers.find(p => p.hit && p.hit.type === 'floor' && p.hit.valid && !E.carrying && (p.kind === 'mouse' ? !E.inXR() && mouse.active : true));
   marker.visible = false;
