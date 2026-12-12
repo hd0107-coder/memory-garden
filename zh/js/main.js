@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=53';
-import { loadState, saveState } from './data.js?v=53';
-import { startGame } from './game.js?v=53';
-import { accountGate } from './account.js?v=53';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=54';
+import { loadState, saveState } from './data.js?v=54';
+import { startGame } from './game.js?v=54';
+import { accountGate } from './account.js?v=54';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -1016,7 +1016,7 @@ function buildClouds(root) {
 
 // ---------- 고화질 구운 텍스처: 색(albedo) × 빛(lightmap) ----------
 const BAKE_SETS = 4;
-const ASSET_V = 14; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
+const ASSET_V = 15; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
 async function loadBakedMaterials() {
   let info = null;
   try { info = await fetch(`models/bake/bake.json?v=${ASSET_V}`).then(r => r.json()); } catch (e) { return {}; }
@@ -1046,7 +1046,7 @@ const MODELS = [
   ['static_hd', 14], ['plants_right', 3.1], ['plants_backleft', 3.2], ['plants_left', 2.1], ['plants_gate', 0.6],
   ['plants_pots', 0.55], ['plants_cottageA', 0.45], ['plants_gathering', 0.33], ['plants_cottageB', 0.32],
   ['trees', 0.06], ['clouds', 0.01], ['growth', 0.36], ['flowers', 0.33],
-  ['props_a', 1.9], ['studio', 1.6], ['flowers2', 0.6], ['npcs', 0.5]
+  ['props_a', 1.9], ['studio', 1.6], ['flowers2', 0.6]
 ];
 // Blender Cycles로 구운 새 모형 (의자, 간판, 탁자 화분, 꽃바구니 공방)
 const BAKED_PROPS = ['props_a', 'studio'];
@@ -1054,7 +1054,7 @@ const ICONS = ['rose', 'hydrangea', 'anemone', 'poppy', 'daffodil', 'iris', 'tul
   'wheelbarrow', 'sieve', 'kneeling_pad', 'hose', 'hand_fork', 'gloves', 'fertilizer', 'watering_can', 'basket', 'soil',
   'seeds', 'pot', 'plant_labels', 'pruners', 'hoe', 'cultivator', 'weeder', 'dibber',
   'ic_basket', 'ic_market', 'ic_flowers', 'ic_tea', 'ic_mail', 'ribbon', 'wrap', 'pesticide', 'storage', 'guide_book', 'seed_daisy_pkt', 'seed_tulip_pkt', 'settings_gear', 'ic_mr', 'seedling', 'basket_small', 'basket_field', 'basket_sun',
-  'ic_trowel', 'seed_rose_pkt', 'seed_hydrangea_pkt', 'seed_anemone_pkt', 'seed_poppy_pkt', 'seed_daffodil_pkt', 'seed_iris_pkt'];
+  'ic_trowel', 'coin', 'seed_rose_pkt', 'seed_hydrangea_pkt', 'seed_anemone_pkt', 'seed_poppy_pkt', 'seed_daffodil_pkt', 'seed_iris_pkt'];
 
 async function boot() {
   const draco = new DRACOLoader().setDecoderPath('vendor/three/addons/libs/draco/gltf/');
@@ -1091,6 +1091,12 @@ async function boot() {
       root.traverse(o => {
         if (!o.isMesh) return;
         const map = o.material.map; if (map) { map.anisotropy = renderer.capabilities.getMaxAnisotropy(); map.colorSpace = THREE.SRGBColorSpace; }
+        // 엮은 바구니는 가닥이 겹쳐서 구운 그림에 얼룩이 생겨요 → 빛을 받는 흙빛 재질로 보여 줌
+        if (name === 'studio' && /^BK_basket/.test(o.name || (o.parent && o.parent.name) || '')) {
+          o.material = E.gradeMat(new THREE.MeshStandardMaterial({ color: 0xe8c0a6, emissive: 0xe2b9a0, emissiveIntensity: 0.42, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }));
+          o.geometry.computeVertexNormals();
+          return;
+        }
         o.material = E.gradeMat(new THREE.MeshBasicMaterial({ map, color: map ? 0xffffff : o.material.color, side: THREE.DoubleSide }));
         basicMats.push(o.material);
       });
@@ -1140,7 +1146,6 @@ async function boot() {
     E.growthScene.add(gs, results.flowers.scene, results.flowers2.scene);
   }
   // 정원의 손님 (NPC)
-  E.npcScene = results.npcs.scene;
   E.growthScene.updateMatrixWorld(true);
   $('loading').classList.add('hidden');
   await acctReady;

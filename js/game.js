@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=53';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=53';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=54';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=54';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -145,13 +145,12 @@ export function startGame(E) {
       P.text(msg, W / 2, 101, { size: 48, weight: 700 });
       P.roundBtn('close', W - 90, 92, 46, 'close', () => closeAll(), ['닫기']);
       // 사용 방법: 동그란 아이콘
-      P.circle(1640, 96, 50, 'rgba(255,255,255,0.32)', 'rgba(255,255,255,0.95)', 3); drawGlyph(P.ctx, 'help', 1640, 96, 68); P.text('사용 방법', 1640, 172, { size: 24, color: C.sub, weight: 700 });
+      P.circle(1640, 96, 50, 'rgba(255,255,255,0.4)', 'rgba(255,255,255,0.95)', 3); drawGlyph(P.ctx, 'help', 1640, 96, 68); P.text('사용 방법', 1640, 172, { size: 24, color: C.sub, weight: 700 });
       P.hit('help', 1585, 41, 110, 150, () => tutorial(0), { voice: ['사용 방법', '도움말', '설명'] });
       P.glass(90, 380, 1740, 300, 60, C.glass);
       const items = [
         ['garden', '정원 가꾸기', 'ic_trowel', () => guideTo('garden'), ['정원 가꾸기', '정원', '꽃 심기']],
         ['train', '훈련 공간', 'anemone', () => trainingArea(), ['훈련 공간', '훈련']],
-        ['basket', '꽃바구니', 'ic_basket', () => guideTo('basket'), ['꽃바구니', '바구니', '공방']],
         ['mail', '우편함', 'ic_mail', () => guideTo('mail'), ['우편함', '편지', '소원']],
         ['friends', '친구 정원', 'tulip', () => friendsScreen(), ['친구 정원', '친구', '놀러']],
         ['set', '설정', 'settings_gear', () => settings(), ['설정']]
@@ -228,8 +227,8 @@ export function startGame(E) {
         const x = W / 2 - (cards.length * 420 - 40) / 2 + i * 420, y = 280, w = 380, h = 560;
         const rec = S.rec === c[0];
         const hov = P.hover === c[0];
-        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.32)' : C.card, rec ? C.green : (hov ? C.green : 'rgba(255,255,255,0.95)'), rec || hov ? 7 : 3);
-        P.circle(x + w / 2, y + 160, 110, 'rgba(255,255,255,0.32)');
+        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.4)' : C.card, rec ? C.green : (hov ? C.green : 'rgba(255,255,255,0.95)'), rec || hov ? 7 : 3);
+        P.circle(x + w / 2, y + 160, 110, 'rgba(255,255,255,0.4)');
         P.icon(c[3], x + w / 2, y + 160, 170);
         P.text(c[1], x + w / 2, y + 350, { size: 48, weight: 700 });
         P.text(c[2], x + w / 2, y + 450, { size: 32, color: C.sub, maxW: w - 40 });
@@ -264,7 +263,7 @@ export function startGame(E) {
     open(P => {
       exitBtn(P);
       P.glass(360, 110, 1200, 860, 60);
-      P.circle(W / 2, 240, 90, 'rgba(255,255,255,0.32)'); P.icon('ic_mr', W / 2, 240, 140);
+      P.circle(W / 2, 240, 90, 'rgba(255,255,255,0.4)'); P.icon('ic_mr', W / 2, 240, 140);
       P.text('꽃 따기 (MR)', W / 2, 390, { size: 60, weight: 700 });
       P.text(forBasket ? '꽃바구니에 부족한 꽃을 기억하고 있나요? 꽃밭에서는 목록을 보여 주지 않아요. 기억한 꽃만 골라서 따 보세요.' : '내 방 바닥에 꽃이 피어나요. 먼저 딸 꽃을 잘 기억한 다음, 그 꽃만 골라서 따 보세요.', W / 2, 490, { size: 34, color: C.sub, maxW: 1000 });
       P.text('컨트롤러로 꽃을 가리키고 방아쇠를 누르면 따져요. 시작하기 전에 주변에 부딪힐 물건이 없는지 확인해 주세요.', W / 2, 610, { size: 30, color: C.sub, maxW: 1000 });
@@ -378,7 +377,7 @@ export function startGame(E) {
       const list = Object.entries(mr.target), n = list.length;
       list.forEach(([t, c], k) => {
         const x = W / 2 + (k - (n - 1) / 2) * 340;
-        P.circle(x, 400, 120, 'rgba(255,255,255,0.32)'); P.icon(FLOWERS[t].icon, x, 400, 180);
+        P.circle(x, 400, 120, 'rgba(255,255,255,0.4)'); P.icon(FLOWERS[t].icon, x, 400, 180);
         P.text(`${FLOWERS[t].name} ${c}송이`, x, 575, { size: 42, weight: 700 });
       });
       const left = Math.max(0, sec - (performance.now() - t0) / 1000);
@@ -461,7 +460,7 @@ export function startGame(E) {
       P.text('마음에 드는 바구니를 골라 주세요', W / 2, 145, { size: 30, color: C.sub });
       BASKETS.forEach((st, i) => {
         const x = 130 + i * 420, y = 230, w = 390, h = 640, hov = P.hover === st.id;
-        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.32)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
+        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.4)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
         P.icon('basket_' + st.id, x + w / 2, y + 185, 320);
         P.text(st.name, x + w / 2, y + 380, { size: 42, weight: 700 });
         P.text(st.desc, x + w / 2, y + 430, { size: 28, color: C.sub, maxW: w - 40 });
@@ -474,7 +473,7 @@ export function startGame(E) {
       });
       { // 내 마음대로 만들기
         const x = 130 + 3 * 420, y = 230, w = 390, h = 640, hov = P.hover === 'custom';
-        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.32)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
+        P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.4)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
         P.circle(x + w / 2, y + 185, 120, C.card, C.green, 4);
         P.icon('ic_basket', x + w / 2, y + 175, 170);
         P.circle(x + w / 2 + 85, y + 255, 34, C.green); P.text('+', x + w / 2 + 85, y + 252, { size: 52, weight: 700, color: '#fff' });
@@ -584,7 +583,7 @@ export function startGame(E) {
       P.text('어떻게 꽂아 볼까요?', W / 2, 220, { size: 56, weight: 700 });
       [['guide', '따라 꽂기', '빛나는 자리에\n알려 주는 꽃을 꽂아요'], ['free', '자유롭게 꽂기', '내가 원하는 자리에\n마음대로 꽂아요']].forEach(([m, t, d], k) => {
         const x = 520 + k * 450, y = 290, w = 430, h = 460, hov = P.hover === m;
-        P.rect(x, y, w, h, 40, hov ? 'rgba(255,255,255,0.32)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
+        P.rect(x, y, w, h, 40, hov ? 'rgba(255,255,255,0.4)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
         drawBasket(P, x + w / 2, y + 170, 0.5, m === 'guide' ? ['tulip', null, 'daisy', null] : ['daisy', 'tulip', null, 'sunflower'], m === 'guide' ? 1 : -1);
         P.text(t, x + w / 2, y + 330, { size: 44, weight: 700 });
         P.text(d, x + w / 2, y + 400, { size: 28, color: C.sub, maxW: w - 40 });
@@ -616,7 +615,7 @@ export function startGame(E) {
       const types = Object.keys(st.flowers);
       types.forEach((t, k) => {
         const x = 1560, y = 200 + k * 220, sel = bk.pick === t, left = bk.left[t];
-        P.rect(x, y, 230, 200, 36, sel ? 'rgba(255,255,255,0.32)' : C.card, sel ? C.green : 'rgba(255,255,255,0.95)', sel ? 7 : 3);
+        P.rect(x, y, 230, 200, 36, sel ? 'rgba(255,255,255,0.4)' : C.card, sel ? C.green : 'rgba(255,255,255,0.95)', sel ? 7 : 3);
         P.ctx.save(); if (!left) P.ctx.globalAlpha = 0.35; P.icon(FLOWERS[t].icon, x + 115, y + 80, 110); P.ctx.restore();
         P.text(`${FLOWERS[t].name} ${left}`, x + 115, y + 170, { size: 30, weight: 700, color: left ? C.ink : '#999' });
         P.hit('f' + t, x, y, 230, 200, () => basketPick(t), { disabled: !left || done, voice: [FLOWERS[t].name] });
@@ -1115,7 +1114,7 @@ export function startGame(E) {
       ids.forEach((id, i) => {
         const c = i % nc, r = Math.floor(i / nc);
         const x = cx0 + c * cg, y = 310 + r * 300, w = cw, h = 280, it = ITEMS[id], q = cart[id] || 0, hov = P.hover === id;
-        P.rect(x, y, w, h, 36, q ? 'rgba(227,239,220,0.6)' : hov ? 'rgba(255,255,255,0.32)' : C.card, q || hov ? C.green : 'rgba(255,255,255,0.95)', q || hov ? 6 : 3);
+        P.rect(x, y, w, h, 36, q ? 'rgba(227,239,220,0.6)' : hov ? 'rgba(255,255,255,0.4)' : C.card, q || hov ? C.green : 'rgba(255,255,255,0.95)', q || hov ? 6 : 3);
         shopIcon(P, id, x + w / 2, y + 100, 150);
         P.text(it.name, x + w / 2, y + 195, { size: 34, weight: 700 });
         P.ctx.font = `700 30px ${FONT}`;
@@ -1297,7 +1296,7 @@ export function startGame(E) {
         const c = i % nc, r = Math.floor(i / nc);
         const x = cx0 + c * cg, y = 320 + r * 300, w = cw, h = 280;
         const q = shop.picked[id] || 0, hov = P.hover === id;
-        P.rect(x, y, w, h, 36, q ? 'rgba(227,239,220,0.6)' : (hov ? 'rgba(255,255,255,0.32)' : C.card), q || hov ? C.green : 'rgba(255,255,255,0.95)', q || hov ? 7 : 3);
+        P.rect(x, y, w, h, 36, q ? 'rgba(227,239,220,0.6)' : (hov ? 'rgba(255,255,255,0.4)' : C.card), q || hov ? C.green : 'rgba(255,255,255,0.95)', q || hov ? 7 : 3);
         shopIcon(P, id, x + w / 2, y + 110, 140);
         P.text(ITEMS[id].name, x + w / 2, y + 235, { size: 36, weight: 700 });
         if (q) { P.circle(x + w - 40, y + 40, 28, C.green); if (shop.level === 3 && q > 1) P.text('×' + q, x + w - 40, y + 42, { size: 28, weight: 700, color: '#fff' }); else drawGlyph(P.ctx, 'check', x + w - 40, y + 40, 32); }
@@ -1546,21 +1545,77 @@ export function startGame(E) {
   // 천천히 걷다가 멈춰서 꽃을 구경해요. 가까이 가면 인사해요.
   {
     const NPC_DEF = [
-      { node: 'NPC_hat', name: '정원사 할머니', hi: '안녕하세요! 오늘 꽃이 참 예쁘죠?', path: [[36.9, -9.2], [40.0, -9.5], [43.4, -9.2], [44.6, -7.6], [43.4, -9.2], [40.0, -9.5]], look: [40.0, -4.6] },
-      { node: 'NPC_scarf', name: '산책하는 할아버지', hi: '반가워요. 꽃수레 구경 중이에요.', path: [[37.9, -1.9], [38.4, -0.4], [37.9, 2.0], [38.4, -0.4]], look: [34.6, 0.6] },
-      { node: 'NPC_bloom', name: '꽃잎 모자 아이', hi: '안녕! 나도 꽃바구니 만들고 싶어요.', path: [[45.5, -9.0], [45.4, -11.2], [46.2, -13.6], [45.4, -11.2]], look: [47.8, -12.6] }
+      { node: 'NPC_hat', name: '박 할머니', hi: '안녕하세요! 정원 구경 왔어요. 꽃이 참 예쁘네요.', path: [[36.9, -9.2], [40.0, -9.5], [43.4, -9.2], [44.6, -7.6], [43.4, -9.2], [40.0, -9.5]], look: [40.0, -4.6] },
+      { node: 'NPC_scarf', name: '최 할아버지', hi: '반가워요. 티파티 전에 꽃수레를 구경하고 있어요.', path: [[37.9, -1.9], [38.4, -0.4], [37.9, 2.0], [38.4, -0.4]], look: [34.6, 0.6] },
+      { node: 'NPC_bloom', name: '이 할머니', hi: '어머, 반가워요! 꽃바구니 공방도 구경했어요.', path: [[45.5, -9.0], [45.4, -11.2], [46.2, -13.6], [45.4, -11.2]], look: [47.8, -12.6] }
     ];
     const npcs = [];
-    if (E.npcScene) {
-      E.npcScene.updateMatrixWorld(true);
+    // 찰흙 인형 느낌: 둥근 머리 · 몸통, 점 눈, 볼 터치
+    const clay = c => E.gradeMat(new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, metalness: 0 }));
+    const lathe = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+    const blob = (r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; };
+    const SKIN = clay('#f5e3cc'), EYE = clay('#3a2a22'), BLUSH = clay('#f1b4a4');
+    function npcFigure(kind) {
+      const g = new THREE.Group();
+      const bodyCol = { hat: '#efe6d2', scarf: '#5f86a6', bloom: '#86a96c' }[kind];
+      const BODY = clay(bodyCol);
+      // 몸통: 아래가 조금 넓은 총알 모양
+      const bodyPts = kind === 'scarf'
+        ? [[0, 0], [0.25, 0], [0.285, 0.02], [0.29, 0.08], [0.27, 0.3], [0.245, 0.46], [0.2, 0.55], [0.1, 0.6], [0, 0.61]]
+        : [[0, 0], [0.22, 0], [0.255, 0.025], [0.265, 0.1], [0.255, 0.3], [0.225, 0.46], [0.16, 0.56], [0.07, 0.6], [0, 0.605]];
+      g.add(new THREE.Mesh(lathe(bodyPts), BODY));
+      // 팔
+      if (kind !== 'bloom') {
+        [-1, 1].forEach(s => {
+          const arm = blob(0.065, BODY, s * 0.255, 0.36, 0.02, 1, 2.4, 1); arm.rotation.z = s * 0.18; g.add(arm);
+          g.add(blob(0.045, SKIN, s * 0.285, 0.2, 0.03));
+        });
+      }
+      // 머리
+      const hr = kind === 'scarf' ? 0.265 : 0.245, hy = 0.6 + hr * 0.82;
+      g.add(blob(hr, SKIN, 0, hy, 0));
+      [-1, 1].forEach(s => {
+        g.add(blob(0.021, EYE, s * hr * 0.33, hy - hr * 0.02, hr * 0.94, 1, 1.25, 0.6));
+        g.add(blob(0.04, BLUSH, s * hr * 0.6, hy - hr * 0.22, hr * 0.79, 1, 0.6, 0.35));
+      });
+      if (kind === 'hat') {
+        const HAT = clay('#d98c6c');
+        const brim = new THREE.Mesh(lathe([[0, 0], [0.3, -0.005], [0.4, -0.04], [0.41, -0.055], [0.38, -0.05], [0.29, -0.02], [0, -0.012]]), HAT);
+        brim.position.y = hy + hr * 0.42; brim.rotation.x = -0.12; g.add(brim);
+        const crown = new THREE.Mesh(lathe([[0.235, 0], [0.235, 0.09], [0.2, 0.17], [0.11, 0.21], [0, 0.22]]), HAT);
+        crown.position.y = hy + hr * 0.4; crown.rotation.x = -0.12; g.add(crown);
+        const LEAF = clay('#7da455');
+        [[-0.5, 0.5], [0.4, 0.9]].forEach(([a, t]) => { const lf = blob(0.07, LEAF, 0.13 + a * 0.05, hy + hr * 0.4 + 0.2, 0.06, 0.45, 0.22, 1); lf.rotation.set(0.3, a, t); g.add(lf); });
+      }
+      if (kind === 'scarf') {
+        const SCARF = clay('#d8774f');
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.075, 18, 40), SCARF);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.6; ring.scale.set(1, 1, 0.8); g.add(ring);
+        const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.2, 8, 16), SCARF);
+        tail.position.set(0.1, 0.43, 0.2); tail.scale.set(1, 1, 0.45); tail.rotation.set(0.25, 0, 0.12); g.add(tail);
+      }
+      if (kind === 'bloom') {
+        const PET = clay('#ee9aa8');
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * Math.PI * 2 + 0.25;
+          if (Math.cos(a) > 0.7) continue; // 얼굴 앞은 비워요
+          const p = blob(0.15, PET, Math.sin(a) * hr * 0.66, hy + hr * 0.18, Math.cos(a) * hr * 0.66, 1, 1.45, 0.55);
+          p.rotation.y = a; p.rotation.x = -0.35; g.add(p);
+        }
+        g.add(blob(hr * 0.98, PET, 0, hy + hr * 0.32, -0.05, 1.06, 0.8, 1.0));
+        // 앞머리 꽃잎 두 장
+        [-1, 1].forEach(s => { const p = blob(0.11, PET, s * 0.09, hy + hr * 0.78, hr * 0.5, 1.2, 0.6, 0.5); p.rotation.set(-0.9, 0, s * 0.4); g.add(p); });
+        const STEM = clay('#6e9a4c');
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.022, 0.12, 10), STEM); stem.position.set(0.01, hy + hr * 1.05 + 0.05, 0); stem.rotation.z = -0.25; g.add(stem);
+        const lf = blob(0.06, STEM, 0.07, hy + hr * 1.05 + 0.06, 0, 1, 0.25, 0.5); lf.rotation.z = 0.5; g.add(lf);
+      }
+      return g;
+    }
+    {
       NPC_DEF.forEach((d, k) => {
-        const src = E.npcScene.getObjectByName(d.node); if (!src) return;
-        const body = src.clone(true);
-        body.traverse(o => { if (o.isMesh) { const map = o.material.map; if (map) map.colorSpace = THREE.SRGBColorSpace; o.material = E.gradeMat(new THREE.MeshBasicMaterial({ map, color: map ? 0xffffff : o.material.color })); } });
-        body.position.set(0, 0, 0); body.rotation.set(0, 0, 0);
+        const body = npcFigure(d.node.replace('NPC_', ''));
         const box = new THREE.Box3().setFromObject(body), hgt = box.max.y - box.min.y || 1;
-        const sc = 1.12 / hgt; body.scale.multiplyScalar(sc); body.position.y = -box.min.y * sc;
-        const cx = (box.min.x + box.max.x) / 2 * sc, cz = (box.min.z + box.max.z) / 2 * sc; body.position.x -= cx; body.position.z -= cz;
+        const sc = 1.12 / hgt; body.scale.multiplyScalar(sc);
         const bob = new THREE.Group(); bob.add(body);
         const root = new THREE.Group(); root.add(bob);
         // 발밑 그림자
@@ -1837,7 +1892,7 @@ export function startGame(E) {
       const ks = Object.keys(FLOWERS), fn = ks.length, nc = 5;
       ks.forEach((t, k) => {
         const r = Math.floor(k / nc), inRow = Math.min(nc, fn - r * nc), x = W / 2 - (inRow * 250 - 20) / 2 + (k % nc) * 250, y = 230 + r * 300, n = inv('seed_' + t), hov = P.hover === t;
-        P.rect(x, y, 230, 280, 36, n ? (hov ? 'rgba(255,255,255,0.32)' : C.card) : 'rgba(240,240,235,0.22)', hov && n ? C.green : 'rgba(255,255,255,0.95)', hov && n ? 7 : 3);
+        P.rect(x, y, 230, 280, 36, n ? (hov ? 'rgba(255,255,255,0.4)' : C.card) : 'rgba(240,240,235,0.22)', hov && n ? C.green : 'rgba(255,255,255,0.95)', hov && n ? 7 : 3);
         P.ctx.save(); if (!n) P.ctx.globalAlpha = 0.45; P.icon(FLOWERS[t].icon, x + 115, y + 105, 140); P.ctx.restore();
         P.text(FLOWERS[t].name, x + 115, y + 210, { size: 36, weight: 700, color: n ? C.ink : '#999' });
         P.text(`씨앗 ${n}개`, x + 115, y + 252, { size: 26, color: C.sub });
@@ -1920,7 +1975,7 @@ export function startGame(E) {
       list.slice(0, ic5 ? 10 : 8).forEach((it, k) => {
         const x = ic5 ? 315 + (k % 5) * 262 : 330 + (k % 4) * 320, y = 390 + Math.floor(k / (ic5 ? 5 : 4)) * 260, hov = P.hover === 'i' + k;
         const usable = it.id && (ITEMS[it.id].kind === 'use' || ITEMS[it.id].kind === 'seed' || !!ITEM_NEED[it.id]);
-        P.rect(x, y, icw, 240, 32, hov && usable ? 'rgba(255,255,255,0.32)' : C.card, hov && usable ? C.green : 'rgba(255,255,255,0.95)', hov && usable ? 7 : 3);
+        P.rect(x, y, icw, 240, 32, hov && usable ? 'rgba(255,255,255,0.4)' : C.card, hov && usable ? C.green : 'rgba(255,255,255,0.95)', hov && usable ? 7 : 3);
         if (it.flower) P.icon(FLOWERS[it.flower].icon, x + icw / 2, y + 95, 120); else shopIcon(P, it.id, x + icw / 2, y + 95, 120);
         P.text(it.flower ? FLOWERS[it.flower].name : ITEMS[it.id].name, x + icw / 2, y + 185, { size: ic5 ? 30 : 34, weight: 700 });
         P.text(`${it.n}${it.flower ? '송이' : '개'}`, x + icw / 2, y + 222, { size: 26, color: C.sub });
@@ -2428,7 +2483,8 @@ export function startGame(E) {
     { id: 'market', label: '꽃 시장', icon: 'ic_market', pos: [34.4, -2.3, 2.55] },
     { id: 'tea',    label: '정원 티파티', icon: 'ic_tea', pos: [47.0, -3.2, 2.3] },
     { id: 'mail',   label: '우편함', icon: 'ic_mail', pos: [36.0, -6.2, 2.75] },
-    { id: 'mr',     label: '야외 정원', icon: 'ic_mr', pos: [40.0, 6.0, 2.75] }
+    { id: 'mr',     label: '야외 정원', icon: 'ic_mr', pos: [40.0, 6.0, 2.75] },
+    { id: 'basket', label: '꽃바구니 공방', icon: 'ic_basket', pos: [47.8, -12.6, 2.45], walkIn: true }
   ];
   const entranceObjs = ENTRANCES.map(en => {
     const CW = 300, CH = 380;
@@ -2451,7 +2507,7 @@ export function startGame(E) {
       ctx.font = `700 40px ${FONT}`; const w = ctx.measureText(en.label).width + 48;
       ctx.fillStyle = hov ? C.green : 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.roundRect(CW / 2 - w / 2, 288, w, 70, 35); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3; ctx.stroke();
-      ctx.fillStyle = hov ? 'rgba(255,255,255,0.32)' : C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(en.label, CW / 2, 324);
+      ctx.fillStyle = hov ? 'rgba(255,255,255,0.4)' : C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(en.label, CW / 2, 324);
       tex.needsUpdate = true;
     };
     paint(false);
@@ -2478,7 +2534,12 @@ export function startGame(E) {
       // 가까이 오면 한 번 알려 주기
       const z = zoneOf(o.en.id);
       const d = Math.hypot(_cam.x - z.stand[0], -_cam.z - z.stand[1]);
-      if (d < 1.3 && !o.near && !main.visible) { o.near = true; E.toast(`여기는 ${o.en.label}예요. 아이콘을 누르면 시작해요`); }
+      if (d < 1.3 && !o.near && !main.visible) {
+        o.near = true;
+        // 꽃바구니 공방은 걸어가기만 하면 바로 시작해요
+        if (o.en.walkIn && !E.carrying) { E.beacon(null); arrive(z); }
+        else E.toast(`여기는 ${o.en.label}예요. 아이콘을 누르면 시작해요`);
+      }
       if (d > 3) o.near = false;
     });
   }
@@ -2553,7 +2614,7 @@ export function startGame(E) {
       if (key === 'places') {
         const L = [['ic_flowers', '정원 가꾸기', '꽃을 심고 키워요'], ['anemone', '훈련 공간', '기억 훈련을 해요'], ['ic_market', '꽃 시장', '키운 꽃을 팔아요'], ['watering_can', '기억 꽃집', '씨앗과 도구를 사요'], ['ic_tea', '정원 티파티', '가족과 이야기해요'], ['ic_mr', '야외 정원', '내 방에서 꽃 따기']];
         L.forEach((it, k) => { const x = 560 + (k % 3) * 450, y = 360 + Math.floor(k / 3) * 220;
-          P.circle(x - 130, y, 70, 'rgba(255,255,255,0.32)'); P.icon(it[0], x - 130, y, 110);
+          P.circle(x - 130, y, 70, 'rgba(255,255,255,0.4)'); P.icon(it[0], x - 130, y, 110);
           P.text(it[1], x - 40, y - 24, { size: 38, weight: 700, align: 'left' }); P.text(it[2], x - 40, y + 30, { size: 30, color: C.sub, align: 'left' }); });
         P.text(T[1], W / 2, 770, { size: 36, color: C.ink, maxW: 1240 });
       } else if (key === 'care') {
@@ -2561,7 +2622,7 @@ export function startGame(E) {
         P.text(T[1], W / 2, 660, { size: 40, color: C.ink, maxW: 1240 });
       } else if (key === 'hello' || key === 'end') {
         const ix = vr && key === 'hello' ? W / 2 - 260 : W / 2;
-        P.circle(ix, 410, 120, 'rgba(255,255,255,0.32)'); P.icon(key === 'end' ? 'ic_flowers' : 'anemone', ix, 410, 190);
+        P.circle(ix, 410, 120, 'rgba(255,255,255,0.4)'); P.icon(key === 'end' ? 'ic_flowers' : 'anemone', ix, 410, 190);
         if (vr && key === 'hello') drawController(P.ctx, W / 2 + 150, 360, 'R', 'trigger', 0.85);
         P.text(T[1], W / 2, 660, { size: 40, color: C.ink, maxW: 1240 });
       } else {
@@ -2730,7 +2791,7 @@ export function startGame(E) {
       P.text('축하해요! 처음 안내를 모두 완료했어요', W / 2, 300, { size: 56, weight: 700 });
       P.text('이제 정원의 모든 곳을 둘러봤어요. 해 본 것들이에요.', W / 2, 365, { size: 32, color: C.sub });
       L.forEach((it, k) => { const row = Math.floor(k / 5), n = row ? L.length - 5 : 5, x = W / 2 + ((k % 5) - (n - 1) / 2) * 250, y = 470 + row * 170;
-        P.circle(x, y, 52, 'rgba(255,255,255,0.32)'); P.icon(it[0], x, y, 80);
+        P.circle(x, y, 52, 'rgba(255,255,255,0.4)'); P.icon(it[0], x, y, 80);
         P.text(it[1], x, y + 82, { size: 26, weight: 700 }); });
       P.text('안내하는 동안 쓴 꽃 코인과 물건은 원래대로 돌려 놓았어요. 이제 내 정원에서 자유롭게 즐겨 보세요.', W / 2, 820, { size: 32, color: C.ink, maxW: 1150 });
       P.button('go', 610, 890, 700, 105, '정원 둘러보기 시작', () => closeAll(), { kind: 'primary', size: 40, voice: ['시작', '둘러보기'] });

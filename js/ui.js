@@ -19,9 +19,11 @@ void main(){
   if (blurOn > 0.5) {
     vec4 c = blurVP * vec4(vW, 1.0);
     vec2 s = c.xy / c.w * 0.5 + 0.5;
-    if (c.w > 0.0) bg = texture2D(blurTex, clamp(s, 0.002, 0.998)).rgb * 1.02 + 0.02;
+    if (c.w > 0.0) bg = texture2D(blurTex, clamp(s, 0.002, 0.998)).rgb * 0.94 + 0.07;
   }
-  gl_FragColor = vec4(mix(bg, t.rgb, t.a), smoothstep(0.0, 0.6, t.a));
+  // frosted only on the glass (alpha >= 0.1); soft glows outside stay as they are
+  float f = smoothstep(0.07, 0.12, t.a);
+  gl_FragColor = vec4(mix(t.rgb, mix(bg, t.rgb, t.a), f), mix(t.a, 1.0, f));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -29,8 +31,8 @@ void main(){
 export const FONT = '"Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
 export const C = {
   green: '#6b9a5b', greenDark: '#4f7d42', greenSoft: '#e3efdc', ink: '#2b2b2b', sub: '#6c6c6c',
-  glass: 'rgba(255,255,255,0.14)', glassEdge: 'rgba(255,255,255,0.95)', card: 'rgba(255,255,255,0.17)',
-  pill: 'rgba(255,255,255,0.18)', gold: '#f2c14e', goldDark: '#d29a1e', blue: '#5a9bd8', danger: '#c86a5a',
+  glass: 'rgba(255,255,255,0.26)', glassEdge: 'rgba(255,255,255,0.95)', card: 'rgba(255,255,255,0.3)',
+  pill: 'rgba(255,255,255,0.32)', gold: '#f2c14e', goldDark: '#d29a1e', blue: '#5a9bd8', danger: '#c86a5a',
   badge: '#f6d77a', lock: '#b9b9b9'
 };
 
@@ -97,6 +99,8 @@ const GL_FILL = {};
 const _p2d = {};
 const path2d = d => _p2d[d] || (_p2d[d] = new Path2D(d));
 export function drawGlyph(ctx, name, cx, cy, s, color) {
+  // 꽃 코인은 그림으로 보여 줘요
+  if (name === 'coin' && ICON.coin && ICON.coin.complete) { const k = s * 1.15; ctx.drawImage(ICON.coin, cx - k / 2, cy - k / 2, k, k); return; }
   const g = GL[name];
   if (!g) return;
   ctx.save();
@@ -164,10 +168,10 @@ export class Panel {
     const g = gid && this.hits.find(h => typeof gid === 'function' ? gid(h) : h.id === gid);
     if (g) {
       const a = 0.6 + 0.4 * Math.sin(performance.now() / 260);
-      const pad = this.guidePad != null ? this.guidePad : 12, r = Math.min(60, g.h / 2 + pad);
+      const pad = this.guidePad != null ? this.guidePad : 8, r = Math.min(60, g.h / 2 + pad);
       ctx.save();
       ctx.shadowColor = 'rgba(240,140,30,0.9)'; ctx.shadowBlur = 30;
-      ctx.strokeStyle = `rgba(240,150,40,${a})`; ctx.lineWidth = 10;
+      ctx.strokeStyle = `rgba(240,150,40,${a})`; ctx.lineWidth = 6;
       ctx.beginPath(); ctx.roundRect(g.x - pad, g.y - pad, g.w + pad * 2, g.h + pad * 2, r); ctx.stroke();
       ctx.restore();
       if (this.guideText) {
@@ -225,19 +229,19 @@ export class Panel {
     ctx.shadowColor = 'rgba(60,60,40,0.18)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8;
     rr(ctx, x, y, w, h, r); ctx.fillStyle = fill; ctx.fill();
     ctx.restore();
-    rr(ctx, x + 1.5, y + 1.5, w - 3, h - 3, r); ctx.strokeStyle = C.glassEdge; ctx.lineWidth = 3; ctx.stroke();
+    rr(ctx, x + 1, y + 1, w - 2, h - 2, r); ctx.strokeStyle = C.glassEdge; ctx.lineWidth = 1.6; ctx.stroke();
   }
   rect(x, y, w, h, r, fill, stroke, lw = 4) {
     const ctx = this.ctx;
     rr(ctx, x, y, w, h, r);
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.4, lw * 0.55); ctx.stroke(); }
   }
   circle(cx, cy, r, fill, stroke, lw = 4) {
     const ctx = this.ctx;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.4, lw * 0.55); ctx.stroke(); }
   }
   text(str, x, y, o = {}) {
     const ctx = this.ctx;
@@ -267,7 +271,7 @@ export class Panel {
     let fill = kind === 'primary' ? C.green : (kind === 'chipOn' ? C.green : C.pill);
     let tc = (kind === 'primary' || kind === 'chipOn') ? '#ffffff' : C.ink;
     if (o.disabled) { fill = 'rgba(235,235,230,0.5)'; tc = '#a6a6a6'; }
-    else if (hov) fill = kind === 'primary' || kind === 'chipOn' ? C.greenDark : 'rgba(255,255,255,0.32)';
+    else if (hov) fill = kind === 'primary' || kind === 'chipOn' ? C.greenDark : 'rgba(255,255,255,0.4)';
     const s = prs ? 0.96 : 1;
     const cx = x + w / 2, cy = y + h / 2, ww = w * s, hh = h * s;
     const ctx = this.ctx;
@@ -275,8 +279,8 @@ export class Panel {
     if (!o.disabled) { ctx.shadowColor = 'rgba(40,60,30,0.18)'; ctx.shadowBlur = hov ? 24 : 12; ctx.shadowOffsetY = 4; }
     rr(ctx, cx - ww / 2, cy - hh / 2, ww, hh, o.r ?? hh / 2); ctx.fillStyle = fill; ctx.fill();
     ctx.restore();
-    if (hov && !o.disabled) { rr(ctx, cx - ww / 2, cy - hh / 2, ww, hh, o.r ?? hh / 2); ctx.strokeStyle = kind === 'primary' ? '#ffffff' : C.green; ctx.lineWidth = 5; ctx.stroke(); }
-    else if (kind !== 'primary' && kind !== 'chipOn') { rr(ctx, cx - ww / 2, cy - hh / 2, ww, hh, o.r ?? hh / 2); ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3; ctx.stroke(); }
+    if (hov && !o.disabled) { rr(ctx, cx - ww / 2, cy - hh / 2, ww, hh, o.r ?? hh / 2); ctx.strokeStyle = kind === 'primary' ? '#ffffff' : C.green; ctx.lineWidth = 3.2; ctx.stroke(); }
+    else if (kind !== 'primary' && kind !== 'chipOn') { rr(ctx, cx - ww / 2, cy - hh / 2, ww, hh, o.r ?? hh / 2); ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.6; ctx.stroke(); }
     if (o.icon) {
       this.icon(o.icon, cx - (o.iconLeft ?? 0), cy - (o.label2 ? 22 : 0) - (o.iconUp ?? 0), o.iconSize || h * 0.5);
     }
@@ -286,7 +290,7 @@ export class Panel {
   // 둥근 아이콘 버튼 (뒤로/나가기)
   roundBtn(id, cx, cy, r, glyph, cb, voice) {
     const hov = this.hover === id;
-    this.circle(cx, cy, r, hov ? 'rgba(255,255,255,0.32)' : C.pill, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 5 : 3);
+    this.circle(cx, cy, r, hov ? 'rgba(255,255,255,0.4)' : C.pill, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 5 : 3);
     drawGlyph(this.ctx, glyph, cx, cy, r * 1.1);
     this.hit(id, cx - r, cy - r, 2 * r, 2 * r, cb, { voice });
   }
