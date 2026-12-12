@@ -3,20 +3,26 @@ export const ITEMS = {
   seed_tulip:     { name: '郁金香种子',     icon: 'seed_tulip_pkt', flower: 'tulip',     price: 10, tab: 0, kind: 'seed' },
   seed_daisy:     { name: '雏菊种子',   icon: 'seed_daisy_pkt', flower: 'daisy',     price: 10, tab: 0, kind: 'seed' },
   seed_sunflower: { name: '向日葵种子', icon: 'seeds', flower: 'sunflower', price: 10, tab: 0, kind: 'seed' },
-  pot:            { name: '花盆',          icon: 'pot',            price: 5,  tab: 0 },
-  fertilizer:     { name: '肥料',          icon: 'fertilizer',     price: 5,  tab: 0, kind: 'use' },
-  pesticide:      { name: '杀虫剂',        icon: 'pesticide',      price: 8,  tab: 0, kind: 'use' },
-  soil:           { name: '培养土',        icon: 'soil',           price: 5,  tab: 0 },
-  gloves:         { name: '手套',          icon: 'gloves',         price: 10, tab: 1 },
-  watering_can:   { name: '洒水壶',      icon: 'watering_can',   price: 15, tab: 1, kind: 'use', tool: true },
-  hand_fork:      { name: '手耙',        icon: 'hand_fork',      price: 10, tab: 1, tool: true },
-  hoe:            { name: '锄头',          icon: 'hoe',            price: 10, tab: 1, tool: true },
-  labels:         { name: '植物名牌',   icon: 'plant_labels',   price: 2,  tab: 1 },
-  kneeling_pad:   { name: '跪垫',     icon: 'kneeling_pad',   price: 10, tab: 1, tool: true },
-  basket:         { name: '篮子',        icon: 'basket',         price: 10, tab: 2 },
-  pruners:        { name: '园艺剪刀',     icon: 'pruners',        price: 10, tab: 2, tool: true },
-  ribbon:         { name: '丝带',          icon: 'ribbon',         price: 2,  tab: 2 },
-  wrap:           { name: '包装纸',        icon: 'wrap',           price: 3,  tab: 2 }
+  seed_rose:      { name: '玫瑰种子',     icon: 'seed_rose_pkt',      flower: 'rose',      price: 12, tab: 0, kind: 'seed' },
+  seed_hydrangea: { name: '绣球花种子',     icon: 'seed_hydrangea_pkt', flower: 'hydrangea', price: 12, tab: 0, kind: 'seed' },
+  seed_anemone:   { name: '银莲花种子', icon: 'seed_anemone_pkt',   flower: 'anemone',   price: 12, tab: 0, kind: 'seed' },
+  seed_poppy:     { name: '虞美人种子',   icon: 'seed_poppy_pkt',     flower: 'poppy',     price: 12, tab: 0, kind: 'seed' },
+  seed_daffodil:  { name: '水仙种子',   icon: 'seed_daffodil_pkt',  flower: 'daffodil',  price: 12, tab: 0, kind: 'seed' },
+  seed_iris:      { name: '鸢尾种子',     icon: 'seed_iris_pkt',      flower: 'iris',      price: 12, tab: 0, kind: 'seed' },
+  pot:            { name: '花盆',          icon: 'pot',            price: 5,  tab: 1 },
+  fertilizer:     { name: '肥料',          icon: 'fertilizer',     price: 5,  tab: 1, kind: 'use' },
+  pesticide:      { name: '杀虫剂',        icon: 'pesticide',      price: 8,  tab: 1, kind: 'use' },
+  soil:           { name: '培养土',        icon: 'soil',           price: 5,  tab: 1 },
+  gloves:         { name: '手套',          icon: 'gloves',         price: 10, tab: 2 },
+  watering_can:   { name: '洒水壶',      icon: 'watering_can',   price: 15, tab: 2, kind: 'use', tool: true },
+  hand_fork:      { name: '手耙',        icon: 'hand_fork',      price: 10, tab: 2, tool: true },
+  hoe:            { name: '锄头',          icon: 'hoe',            price: 10, tab: 2, tool: true },
+  labels:         { name: '植物名牌',   icon: 'plant_labels',   price: 2,  tab: 2 },
+  kneeling_pad:   { name: '跪垫',     icon: 'kneeling_pad',   price: 10, tab: 2, tool: true },
+  basket:         { name: '篮子',        icon: 'basket',         price: 10, tab: 3 },
+  pruners:        { name: '园艺剪刀',     icon: 'pruners',        price: 10, tab: 3, tool: true },
+  ribbon:         { name: '丝带',          icon: 'ribbon',         price: 2,  tab: 3 },
+  wrap:           { name: '包装纸',        icon: 'wrap',           price: 3,  tab: 3 }
 };
 // 꽃바구니 만들기: 바구니 모양마다 필요한 꽃 · 도구(한 번 사면 계속 사용) · 소모 재료(만들 때마다 사용)
 export const BASKETS = [
@@ -31,12 +37,18 @@ export function basketPrice(st) {
   const u = Object.entries(st.use).reduce((a, [id, n]) => a + ITEMS[id].price * n, 0);
   return f + u + 15;
 }
-export const SHOP_TABS = ['种植用品', '园艺工具', '花篮材料'];
+export const SHOP_TABS = ['种子', '种植用品', '园艺工具', '花篮材料'];
 
 export const FLOWERS = {
   tulip:     { name: '郁金香',     icon: 'tulip',     stageH: [1 / 3, 1 / 3, 1 / 3] },
   daisy:     { name: '雏菊',   icon: 'daisy',     stageH: [1 / 3, 1 / 3, 1 / 3] },
-  sunflower: { name: '向日葵', icon: 'sunflower', stageH: [1 / 3, 1 / 3, 1 / 3] }
+  sunflower: { name: '向日葵', icon: 'sunflower', stageH: [1 / 3, 1 / 3, 1 / 3] },
+  rose:      { name: '玫瑰',     icon: 'rose',      stageH: [1 / 3, 1 / 3, 1 / 3] },
+  hydrangea: { name: '绣球花',     icon: 'hydrangea', stageH: [1 / 3, 1 / 3, 1 / 3] },
+  anemone:   { name: '银莲花', icon: 'anemone',   stageH: [1 / 3, 1 / 3, 1 / 3] },
+  poppy:     { name: '虞美人',   icon: 'poppy',     stageH: [1 / 3, 1 / 3, 1 / 3] },
+  daffodil:  { name: '水仙',   icon: 'daffodil',  stageH: [1 / 3, 1 / 3, 1 / 3] },
+  iris:      { name: '鸢尾',     icon: 'iris',      stageH: [1 / 3, 1 / 3, 1 / 3] }
 };
 export const STAGE_NAMES = ['种子', '嫩芽', '花苞', '花'];
 export const FLASH_POOL = ['rose', 'hydrangea', 'anemone', 'poppy', 'daffodil', 'iris', 'tulip', 'daisy', 'sunflower'];

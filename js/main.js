@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=52';
-import { loadState, saveState } from './data.js?v=52';
-import { startGame } from './game.js?v=52';
-import { accountGate } from './account.js?v=52';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=53';
+import { loadState, saveState } from './data.js?v=53';
+import { startGame } from './game.js?v=53';
+import { accountGate } from './account.js?v=53';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -80,6 +80,27 @@ E.gradeMat = m => {
     sh.fragmentShader = GRADE_GLSL + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = mgGrade(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
   };
   m.customProgramCacheKey = () => 'mgGrade';
+  return m;
+};
+
+// 바람: 화단의 꽃과 풀이 살랑살랑 흔들려요 (땅에서 높을수록 조금 더)
+const SWAY_T = { value: 0 };
+E.swayT = SWAY_T;
+E.swayMat = (m, amp = 1) => {
+  if (!m || m.userData.mgSway) return m;
+  m.userData.mgSway = true; m.userData.mgGrade = true;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.mgNight = NIGHT; sh.uniforms.mgT = SWAY_T;
+    sh.vertexShader = 'uniform float mgT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      { vec4 mgW = modelMatrix * vec4(transformed, 1.0);
+        float mgH = clamp((mgW.y - 0.1) / 0.85, 0.0, 1.0); mgH *= mgH * ${(0.04 * amp).toFixed(3)};
+        float mgP = mgW.x * 1.7 + mgW.z * 1.3;
+        float mgG = 0.65 + 0.35 * sin(mgT * 0.37 + mgW.x * 0.21);
+        transformed.x += (sin(mgT * 1.7 + mgP) + 0.4 * sin(mgT * 3.1 + mgP * 2.3)) * mgH * mgG;
+        transformed.z += cos(mgT * 1.3 + mgP * 1.2) * mgH * 0.7 * mgG; }`);
+    sh.fragmentShader = GRADE_GLSL + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = mgGrade(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
+  };
+  m.customProgramCacheKey = () => 'mgSway' + amp;
   return m;
 };
 
@@ -750,6 +771,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   cloudRing.rotation.y += dt * 0.004;
   const now = performance.now();
+  SWAY_T.value = now / 1000;
   fireflyFrame(now / 1000);
   const list = interactiveList();
   for (const p of pointers) updatePointer(p, list);
@@ -994,7 +1016,7 @@ function buildClouds(root) {
 
 // ---------- 고화질 구운 텍스처: 색(albedo) × 빛(lightmap) ----------
 const BAKE_SETS = 4;
-const ASSET_V = 13; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
+const ASSET_V = 14; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
 async function loadBakedMaterials() {
   let info = null;
   try { info = await fetch(`models/bake/bake.json?v=${ASSET_V}`).then(r => r.json()); } catch (e) { return {}; }
@@ -1023,12 +1045,16 @@ async function loadBakedMaterials() {
 const MODELS = [
   ['static_hd', 14], ['plants_right', 3.1], ['plants_backleft', 3.2], ['plants_left', 2.1], ['plants_gate', 0.6],
   ['plants_pots', 0.55], ['plants_cottageA', 0.45], ['plants_gathering', 0.33], ['plants_cottageB', 0.32],
-  ['trees', 0.06], ['clouds', 0.01], ['growth', 0.36], ['flowers', 0.33]
+  ['trees', 0.06], ['clouds', 0.01], ['growth', 0.36], ['flowers', 0.33],
+  ['props_a', 1.9], ['studio', 1.6], ['flowers2', 0.6], ['npcs', 0.5]
 ];
+// Blender Cycles로 구운 새 모형 (의자, 간판, 탁자 화분, 꽃바구니 공방)
+const BAKED_PROPS = ['props_a', 'studio'];
 const ICONS = ['rose', 'hydrangea', 'anemone', 'poppy', 'daffodil', 'iris', 'tulip', 'daisy', 'sunflower', 'tulip_bud',
   'wheelbarrow', 'sieve', 'kneeling_pad', 'hose', 'hand_fork', 'gloves', 'fertilizer', 'watering_can', 'basket', 'soil',
   'seeds', 'pot', 'plant_labels', 'pruners', 'hoe', 'cultivator', 'weeder', 'dibber',
-  'ic_basket', 'ic_market', 'ic_flowers', 'ic_tea', 'ic_mail', 'ribbon', 'wrap', 'pesticide', 'storage', 'guide_book', 'seed_daisy_pkt', 'seed_tulip_pkt', 'settings_gear', 'ic_mr', 'seedling', 'basket_small', 'basket_field', 'basket_sun'];
+  'ic_basket', 'ic_market', 'ic_flowers', 'ic_tea', 'ic_mail', 'ribbon', 'wrap', 'pesticide', 'storage', 'guide_book', 'seed_daisy_pkt', 'seed_tulip_pkt', 'settings_gear', 'ic_mr', 'seedling', 'basket_small', 'basket_field', 'basket_sun',
+  'ic_trowel', 'seed_rose_pkt', 'seed_hydrangea_pkt', 'seed_anemone_pkt', 'seed_poppy_pkt', 'seed_daffodil_pkt', 'seed_iris_pkt'];
 
 async function boot() {
   const draco = new DRACOLoader().setDecoderPath('vendor/three/addons/libs/draco/gltf/');
@@ -1052,13 +1078,27 @@ async function boot() {
   const BAKED = await loadBakedMaterials();
   const results = {};
   await Promise.all(MODELS.map(([name]) => new Promise((res, rej) => {
+    // 새로 더한 모형은 없어도 게임이 열리게 해요
+    const optional = BAKED_PROPS.includes(name) || name === 'flowers2' || name === 'npcs';
     loader.load(`models/${name}.glb?v=${ASSET_V}`, g => { prog[name] = 1; setBar(); results[name] = g; res(); },
-      x => { if (x.total) { prog[name] = x.loaded / x.total; setBar(); } }, rej);
+      x => { if (x.total) { prog[name] = x.loaded / x.total; setBar(); } }, e => { if (optional) { console.warn('model missing', name); prog[name] = 1; results[name] = { scene: new THREE.Group() }; res(); } else rej(e); });
   })));
   // 구운 장면: 빛 계산 없이 표시
   for (const [name] of MODELS) {
-    if (name === 'growth' || name === 'flowers') continue;
+    if (name === 'growth' || name === 'flowers' || name === 'flowers2' || name === 'npcs') continue;
     const root = results[name].scene;
+    if (BAKED_PROPS.includes(name)) {
+      root.traverse(o => {
+        if (!o.isMesh) return;
+        const map = o.material.map; if (map) { map.anisotropy = renderer.capabilities.getMaxAnisotropy(); map.colorSpace = THREE.SRGBColorSpace; }
+        o.material = E.gradeMat(new THREE.MeshBasicMaterial({ map, color: map ? 0xffffff : o.material.color, side: THREE.DoubleSide }));
+        basicMats.push(o.material);
+      });
+      root.updateMatrixWorld(true);
+      if (name === 'studio') E.studioRoot = root;
+      scene.add(root);
+      continue;
+    }
     root.traverse(o => {
       if (!o.isMesh) return;
       const m = o.material;
@@ -1071,7 +1111,8 @@ async function boot() {
         E.gradeMat(o.material);
         if (map) basicMats.push(o.material);
       } else {
-        o.material = E.gradeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+        const pm = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+        o.material = name.startsWith('plants_') && name !== 'plants_pots' ? E.swayMat(pm) : E.gradeMat(pm);
         basicMats.push(o.material);
         // 나무: 아래쪽이 너무 까맣게 구워진 색을 밝게 끌어올림
         if (name === 'trees' && o.geometry.attributes.color) {
@@ -1096,8 +1137,10 @@ async function boot() {
     gs.traverse(o => { if (o.isMesh && !o.name.startsWith('Seedling')) drop.push(o); });
     drop.forEach(o => o.parent.remove(o));
     E.growthScene = new THREE.Group();
-    E.growthScene.add(gs, results.flowers.scene);
+    E.growthScene.add(gs, results.flowers.scene, results.flowers2.scene);
   }
+  // 정원의 손님 (NPC)
+  E.npcScene = results.npcs.scene;
   E.growthScene.updateMatrixWorld(true);
   $('loading').classList.add('hidden');
   await acctReady;
