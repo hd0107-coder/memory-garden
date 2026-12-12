@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=59';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=59';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=60';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=60';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -576,6 +576,7 @@ export function startGame(E) {
   }
   // 6. 따라 꽂기 / 자유롭게 꽂기
   function basketMode(id) {
+    return basketMake(id, 'guide'); // 처음부터 그림자를 따라 꽂아요 (고르는 화면 없음)
     const st = bStyle(id);
     open(P => {
       exitBtn(P, () => basketCheck(id));
@@ -607,7 +608,7 @@ export function startGame(E) {
       exitBtn(P, () => { bk = null; basketCheck(st.id); });
       P.glass(470, 30, 980, 110, 55);
       const done = next < 0;
-      P.text(done ? '다 꽂았어요!' : bk.mode === 'guide' ? `빛나는 자리에 ${FLOWERS[bk.order[next]].name}를 꽂아 주세요` : (bk.pick ? `${FLOWERS[bk.pick].name}를 꽂을 자리를 눌러 주세요` : '오른쪽에서 꽃을 골라 주세요'), W / 2, 86, { size: 42, weight: 700 });
+      P.text(done ? '다 꽂았어요!' : bk.mode === 'guide' ? `${FLOWERS[bk.order[next]].name}를 누른 채로 빛나는 자리에 놓아 주세요` : (bk.pick ? `${FLOWERS[bk.pick].name}를 꽂을 자리를 눌러 주세요` : '오른쪽에서 꽃을 골라 주세요'), W / 2, 86, { size: 42, weight: 700 });
       // 가운데는 비워 두고, 앞에 놓인 3D 바구니에 꽃을 꽂아요
       b3Update(bk.slots, bk.mode === 'guide' && !done ? next : -1, bk.mode === 'guide' && !done ? bk.order[next] : null);
       if (bk.mode === 'free' && !done) P.text(bk.pick ? '바구니의 하얀 동그라미를 눌러 꽂아요 · 꽂은 꽃을 누르면 다시 빼요' : '', W / 2, 160, { size: 28, color: '#444' });
@@ -618,7 +619,8 @@ export function startGame(E) {
         P.rect(x, y, 230, 200, 36, sel ? 'rgba(255,255,255,0.4)' : C.card, sel ? C.green : 'rgba(255,255,255,0.95)', sel ? 7 : 3);
         P.ctx.save(); if (!left) P.ctx.globalAlpha = 0.35; P.icon(FLOWERS[t].icon, x + 115, y + 80, 110); P.ctx.restore();
         P.text(`${FLOWERS[t].name} ${left}`, x + 115, y + 170, { size: 30, weight: 700, color: left ? C.ink : '#999' });
-        P.hit('f' + t, x, y, 230, 200, () => basketPick(t), { disabled: !left || done, voice: [FLOWERS[t].name] });
+        // 꽃을 누른 채로 바구니까지 옮겨서 놓아요
+        P.hit('f' + t, x, y, 230, 200, () => { if (bk.mode !== 'guide') { basketPick(t); return; } E.carry({ flower: t, icon: FLOWERS[t].icon, drag: true, dropMsg: '바구니 위에서 놓아 주세요' }); }, { disabled: !left || done, voice: [FLOWERS[t].name], drag: true });
       });
       if (done) P.button('finish', 1500, 880, 360, 110, '완성하기', () => basketFinish(), { kind: 'primary', size: 40, voice: ['완성', '다 했어요'] });
     }, 'front', 'basketMake');
@@ -630,6 +632,16 @@ export function startGame(E) {
       bk.slots[next] = t; bk.left[t]--; basketDraw(); return;
     }
     bk.pick = bk.pick === t ? null : t; basketDraw();
+  }
+  // 들고 온 꽃을 바구니에 놓기 (따라 꽂기: 어느 자리에 놓아도 빛나는 자리에 꽂혀요)
+  function basketDrop(k, carried) {
+    if (bk.mode !== 'guide') { basketSlot(k); return; }
+    const nx = bk.slots.indexOf(null); if (nx < 0) return;
+    const want = bk.order[nx];
+    if (!carried || !carried.flower) { E.toast(`오른쪽 ${FLOWERS[want].name}를 누른 채로 바구니까지 옮겨 주세요`, false); return; }
+    E.carry(null);
+    if (carried.flower !== want) { E.toast(`이번에는 ${FLOWERS[want].name}를 꽂아 볼까요?`, false); return; }
+    bk.slots[nx] = want; bk.left[want]--; basketDraw();
   }
   function basketSlot(k) {
     if (bk.mode === 'guide') { const nx = bk.slots.indexOf(null); if (nx >= 0) E.toast(`오른쪽에서 ${FLOWERS[bk.order[nx]].name}를 골라 주세요`, false); return; }
@@ -648,13 +660,13 @@ export function startGame(E) {
     E.save(); E.refreshWatch();
     const idx = S.baskets.length - 1; bk = null;
     basketDone(idx); qev('basket');
-    B3.slots.forEach(s => { s.mk.visible = false; s.hb.visible = false; });
+    B3.slots.forEach(s => { s.mk.visible = false; s.hb.visible = false; }); if (B3.slots.whole) B3.slots.whole.visible = false;
   }
   function basketDone(idx) {
     const b = S.baskets[idx], st = b.custom || bStyle(b.style);
     open(P => {
       exitBtn(P, () => closeAll('꽃바구니를 만들었어요'));
-      if (!B3.group) { b3Show(b.slots.length); b3Update(b.slots, -1, null); B3.slots.forEach(s => { s.mk.visible = false; s.hb.visible = false; }); }
+      if (!B3.group) { b3Show(b.slots.length); b3Update(b.slots, -1, null); B3.slots.forEach(s => { s.mk.visible = false; s.hb.visible = false; }); if (B3.slots.whole) B3.slots.whole.visible = false; }
       P.glass(560, 40, 800, 150, 60);
       P.text('꽃바구니가 완성됐어요!', W / 2, 100, { size: 54, weight: 700 });
       P.text(st.name, W / 2, 158, { size: 30, color: C.sub });
@@ -735,22 +747,27 @@ export function startGame(E) {
       mk.position.set(x, 0.129 * BS + 0.002, z); g.add(mk);
       const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.25, 10), new THREE.MeshBasicMaterial({ visible: false }));
       hb.position.set(x, 0.2, z); g.add(hb);
-      hb.userData.onSelect = () => { if (bk && bk.slots) basketSlot(k); };
+      hb.userData.onSelect = carried => { if (bk && bk.slots) basketDrop(k, carried); };
       hb.userData.onHover = on => { mk.scale.setScalar(on ? 1.4 : 1); };
       E.addTarget(hb);
       return { mk, hb, x, z };
     });
+    // 바구니 전체도 놓는 자리 (정확히 동그라미가 아니어도 돼요)
+    const whole = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * BS, 0.13 * BS, 0.36 * BS, 16), new THREE.MeshBasicMaterial({ visible: false }));
+    whole.position.y = 0.18 * BS; g.add(whole);
+    whole.userData.onSelect = carried => { if (bk && bk.slots) basketDrop(-1, carried); };
+    E.addTarget(whole); slots.whole = whole;
     return { g, slots };
   }
   function flower3D(t, ghost) {
     const src = stageModels[t + '_bloom']; if (!src) return new THREE.Group();
     const m = src.clone(true); const h = src.userData.height || 1;
-    const H = t === 'sunflower' ? 0.34 : 0.28; m.scale.setScalar(H / h); m.userData.sink = H * 0.5;
+    const H = t === 'sunflower' ? 0.2 : 0.17; m.scale.setScalar(H / h); m.userData.sink = H * 0.5; // 바구니 안에 쏙 들어가는 크기
     if (ghost) m.traverse(c => { if (c.isMesh) { c.material = c.material.clone(); c.material.transparent = true; c.material.opacity = 0.35; c.material.depthWrite = false; } });
     return m;
   }
   function placeFlower(f, sl, k) {
-    const r = Math.hypot(sl.x, sl.z), tilt = r > 0.01 ? 0.38 : 0.05;
+    const r = Math.hypot(sl.x, sl.z), tilt = r > 0.01 ? 0.26 : 0.05;
     // 줄기 끝이 바구니 바닥 위에서 멈추게 (바구니 밖으로 나오지 않게)
     f.position.set(sl.x, 0.13 * BS - Math.min((f.userData.sink || 0) * 0.8, 0.13 * BS - 0.03), sl.z);
     f.rotation.set(r > 0.01 ? (sl.z / r) * tilt : 0, (k * 1.7) % 6.28, r > 0.01 ? -(sl.x / r) * tilt : 0, 'XZY');
@@ -768,6 +785,7 @@ export function startGame(E) {
   function b3Hide() {
     if (!B3.group) return;
     B3.slots.forEach(s => { s.hb.userData.onSelect = null; s.hb.visible = false; });
+    if (B3.slots.whole) { B3.slots.whole.userData.onSelect = null; B3.slots.whole.visible = false; }
     E.scene.remove(B3.group); B3.group = null; B3.slots = []; B3.flowers = []; B3.ghost = null;
   }
   function b3Update(slotsArr, glow, glowType) {
@@ -797,6 +815,7 @@ export function startGame(E) {
     const types = Object.entries(st.flowers).flatMap(([t, n]) => Array(n).fill(t));
     const { g, slots } = makeBasket3D(types.length);
     slots.forEach(s => { s.mk.visible = false; s.hb.userData.onSelect = null; s.hb.visible = false; });
+    if (slots.whole) { slots.whole.userData.onSelect = null; slots.whole.visible = false; }
     types.forEach((t, k) => { const f = flower3D(t); placeFlower(f, slots[k], k); g.add(f); });
     const sc = new THREE.Scene(); sc.add(g); sc.add(new THREE.HemisphereLight(0xfffbea, 0x9a8f70, 1.8)); const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(1, 2, 1.5); sc.add(dl);
     const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 10); cam.position.set(0, 0.45, 0.85); cam.lookAt(0, 0.16, 0);

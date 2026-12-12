@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=59';
-import { loadState, saveState } from './data.js?v=59';
-import { startGame } from './game.js?v=59';
-import { accountGate } from './account.js?v=59';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=60';
+import { loadState, saveState } from './data.js?v=60';
+import { startGame } from './game.js?v=60';
+import { accountGate } from './account.js?v=60';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -504,7 +504,7 @@ function doRelease(ptr) {
   if (performance.now() - (E.carrying.t0 || 0) < 250) { E.carrying.drag = 'tap'; return; } // 짧게 누르면 들고 다니다가 다시 눌러 놓기
   const h = ptr.hit;
   if (h && h.type === 'target') { h.obj.userData.onSelect(E.carrying); click(); return; }
-  E.carry(null); E.toast('보관함에 다시 넣었어요', false);
+  const msg = E.carrying.dropMsg; E.carry(null); E.toast(msg || '보관함에 다시 넣었어요', false);
 }
 function doSelect(ptr) {
   const h = ptr.hit;
@@ -1057,7 +1057,7 @@ function buildClouds(root) {
 
 // ---------- 고화질 구운 텍스처: 색(albedo) × 빛(lightmap) ----------
 const BAKE_SETS = 4;
-const ASSET_V = 18; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
+const ASSET_V = 19; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
 async function loadBakedMaterials() {
   let info = null;
   try { info = await fetch(`models/bake/bake.json?v=${ASSET_V}`).then(r => r.json()); } catch (e) { return {}; }
