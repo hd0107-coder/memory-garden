@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=56';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=56';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=57';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=57';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -459,31 +459,31 @@ export function startGame(E) {
       P.text('制作花篮', W / 2, 92, { size: 54, weight: 700 });
       P.text('请选一个喜欢的花篮', W / 2, 145, { size: 30, color: C.sub });
       BASKETS.forEach((st, i) => {
-        const x = 130 + i * 420, y = 230, w = 390, h = 640, hov = P.hover === st.id;
+        const x = 130 + i * 420, y = 220, w = 390, h = 680, hov = P.hover === st.id;
         P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.4)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
-        P.icon('basket_' + st.id, x + w / 2, y + 185, 320);
-        P.text(st.name, x + w / 2, y + 380, { size: 42, weight: 700 });
-        P.text(st.desc, x + w / 2, y + 430, { size: 28, color: C.sub, maxW: w - 40 });
+        P.icon('basket_' + st.id, x + w / 2, y + 175, 300);
+        P.text(st.name, x + w / 2, y + 362, { size: 42, weight: 700 });
+        P.text(st.desc, x + w / 2, y + 410, { size: 28, color: C.sub, maxW: w - 40 });
         Object.entries(st.flowers).forEach(([t, n], k, arr) => {
           const cx = x + w / 2 + (k - (arr.length - 1) / 2) * 110;
-          P.icon(FLOWERS[t].icon, cx, y + 505, 64); P.text(`×${n}`, cx, y + 562, { size: 28, weight: 700 });
+          P.icon(FLOWERS[t].icon, cx, y + 482, 64); P.text(`×${n}`, cx, y + 538, { size: 28, weight: 700 });
         });
-        drawGlyph(P.ctx, 'coin', x + w / 2 - 70, y + 610, 30); P.text(`卖价 ${basketPrice(st)}`, x + w / 2 + 14, y + 612, { size: 28, weight: 700, color: C.greenDark });
+        drawGlyph(P.ctx, 'coin', x + w / 2 - 70, y + 596, 30); P.text(`卖价 ${basketPrice(st)}`, x + w / 2 + 14, y + 598, { size: 28, weight: 700, color: C.greenDark });
         P.hit(st.id, x, y, w, h, () => basketCheck(st.id), { voice: [st.name, st.name.split(' ')[0]] });
       });
       { // 내 마음대로 만들기
-        const x = 130 + 3 * 420, y = 230, w = 390, h = 640, hov = P.hover === 'custom';
+        const x = 130 + 3 * 420, y = 220, w = 390, h = 680, hov = P.hover === 'custom';
         P.rect(x, y, w, h, 44, hov ? 'rgba(255,255,255,0.4)' : C.card, hov ? C.green : 'rgba(255,255,255,0.95)', hov ? 7 : 3);
-        P.circle(x + w / 2, y + 185, 120, C.card, C.green, 4);
-        P.icon('ic_basket', x + w / 2, y + 175, 170);
-        P.circle(x + w / 2 + 85, y + 255, 34, C.green); P.text('+', x + w / 2 + 85, y + 252, { size: 52, weight: 700, color: '#fff' });
-        P.text('自由制作', x + w / 2, y + 380, { size: 42, weight: 700 });
-        P.text('自己挑选花和\n装饰材料来制作', x + w / 2, y + 450, { size: 28, color: C.sub, maxW: w - 40 });
+        P.circle(x + w / 2, y + 175, 120, C.card, C.green, 4);
+        P.icon('ic_basket', x + w / 2, y + 165, 170);
+        P.circle(x + w / 2 + 85, y + 245, 34, C.green); P.text('+', x + w / 2 + 85, y + 242, { size: 52, weight: 700, color: '#fff' });
+        P.text('自由制作', x + w / 2, y + 362, { size: 42, weight: 700 });
+        P.text('自己挑选花和\n装饰材料来制作', x + w / 2, y + 432, { size: 28, color: C.sub, maxW: w - 40 });
         P.text('价格由选的材料决定', x + w / 2, y + 590, { size: 24, color: C.sub, maxW: w - 30 });
         P.hit('custom', x, y, w, h, () => customSetup(), { voice: ['自由', '自由制作', '自己'] });
       }
       const made = (S.baskets || []).length;
-      P.hint(made ? `到现在做了${made}个花篮` : '点花篮就会显示需要的材料', 920, 900);
+      P.hint(made ? `到现在做了${made}个花篮` : '点花篮就会显示需要的材料', 920, 960);
     }, 'front', 'basketStart');
     E.say('制作花篮。请选一个喜欢的花篮。');
   }

@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=56';
-import { loadState, saveState } from './data.js?v=56';
-import { startGame } from './game.js?v=56';
-import { accountGate } from './account.js?v=56';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=57';
+import { loadState, saveState } from './data.js?v=57';
+import { startGame } from './game.js?v=57';
+import { accountGate } from './account.js?v=57';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -1016,7 +1016,7 @@ function buildClouds(root) {
 
 // ---------- 고화질 구운 텍스처: 색(albedo) × 빛(lightmap) ----------
 const BAKE_SETS = 4;
-const ASSET_V = 17; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
+const ASSET_V = 18; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
 async function loadBakedMaterials() {
   let info = null;
   try { info = await fetch(`models/bake/bake.json?v=${ASSET_V}`).then(r => r.json()); } catch (e) { return {}; }
