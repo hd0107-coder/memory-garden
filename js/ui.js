@@ -31,8 +31,8 @@ void main(){
 export const FONT = '"Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
 export const C = {
   green: '#6b9a5b', greenDark: '#4f7d42', greenSoft: '#e3efdc', ink: '#2b2b2b', sub: '#6c6c6c',
-  glass: 'rgba(255,255,255,0.26)', glassEdge: 'rgba(255,255,255,0.95)', card: 'rgba(255,255,255,0.3)',
-  pill: 'rgba(255,255,255,0.32)', gold: '#f2c14e', goldDark: '#d29a1e', blue: '#5a9bd8', danger: '#c86a5a',
+  glass: 'rgba(255,255,255,0.18)', glassEdge: 'rgba(255,255,255,0.95)', card: 'rgba(255,255,255,0.22)',
+  pill: 'rgba(255,255,255,0.24)', gold: '#f2c14e', goldDark: '#d29a1e', blue: '#5a9bd8', danger: '#c86a5a',
   badge: '#f6d77a', lock: '#b9b9b9'
 };
 

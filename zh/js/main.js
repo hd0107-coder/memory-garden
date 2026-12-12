@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=54';
-import { loadState, saveState } from './data.js?v=54';
-import { startGame } from './game.js?v=54';
-import { accountGate } from './account.js?v=54';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=55';
+import { loadState, saveState } from './data.js?v=55';
+import { startGame } from './game.js?v=55';
+import { accountGate } from './account.js?v=55';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -1016,7 +1016,7 @@ function buildClouds(root) {
 
 // ---------- 고화질 구운 텍스처: 색(albedo) × 빛(lightmap) ----------
 const BAKE_SETS = 4;
-const ASSET_V = 15; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
+const ASSET_V = 16; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
 async function loadBakedMaterials() {
   let info = null;
   try { info = await fetch(`models/bake/bake.json?v=${ASSET_V}`).then(r => r.json()); } catch (e) { return {}; }
@@ -1091,12 +1091,6 @@ async function boot() {
       root.traverse(o => {
         if (!o.isMesh) return;
         const map = o.material.map; if (map) { map.anisotropy = renderer.capabilities.getMaxAnisotropy(); map.colorSpace = THREE.SRGBColorSpace; }
-        // 엮은 바구니는 가닥이 겹쳐서 구운 그림에 얼룩이 생겨요 → 빛을 받는 흙빛 재질로 보여 줌
-        if (name === 'studio' && /^BK_basket/.test(o.name || (o.parent && o.parent.name) || '')) {
-          o.material = E.gradeMat(new THREE.MeshStandardMaterial({ color: 0xe8c0a6, emissive: 0xe2b9a0, emissiveIntensity: 0.42, roughness: 0.9, metalness: 0, side: THREE.DoubleSide }));
-          o.geometry.computeVertexNormals();
-          return;
-        }
         o.material = E.gradeMat(new THREE.MeshBasicMaterial({ map, color: map ? 0xffffff : o.material.color, side: THREE.DoubleSide }));
         basicMats.push(o.material);
       });
