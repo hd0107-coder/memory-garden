@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=55';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=55';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=56';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=56';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -1554,7 +1554,7 @@ export function startGame(E) {
     const clay = c => E.gradeMat(new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, metalness: 0 }));
     const lathe = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
     const blob = (r, mat, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; };
-    const SKIN = clay('#f5e3cc'), EYE = clay('#3a2a22'), BLUSH = clay('#f1b4a4');
+    const SKIN = clay('#fbeedd'), EYE = clay('#3a2a22'), BLUSH = clay('#f1b4a4');
     function npcFigure(kind) {
       const g = new THREE.Group();
       const bodyCol = { hat: '#efe6d2', scarf: '#5f86a6', bloom: '#86a96c' }[kind];
@@ -1595,19 +1595,30 @@ export function startGame(E) {
         tail.position.set(0.1, 0.43, 0.2); tail.scale.set(1, 1, 0.45); tail.rotation.set(0.25, 0, 0.12); g.add(tail);
       }
       if (kind === 'bloom') {
-        const PET = clay('#ee9aa8');
-        for (let k = 0; k < 7; k++) {
-          const a = (k / 7) * Math.PI * 2 + 0.25;
-          if (Math.cos(a) > 0.7) continue; // 얼굴 앞은 비워요
-          const p = blob(0.15, PET, Math.sin(a) * hr * 0.66, hy + hr * 0.18, Math.cos(a) * hr * 0.66, 1, 1.45, 0.55);
-          p.rotation.y = a; p.rotation.x = -0.35; g.add(p);
+        // 분홍 튤립 꽃잎 모자: 둥근 덮개 + 가장자리를 따라 늘어진 꽃잎
+        const PET = clay('#ef9aa7'), PET2 = clay('#e98a99');
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(hr * 1.07, 48, 24, 0, Math.PI * 2, 0, 1.22), PET);
+        cap.position.set(0, hy, -0.005); g.add(cap);
+        const petal = (a, th, len, mat) => {
+          // 머리 표면에 붙어 아래로 늘어진 꽃잎 하나 (아래쪽이 둥글게)
+          const geo = new THREE.SphereGeometry(1, 24, 16); geo.scale(0.115, len, 0.045);
+          const m = new THREE.Mesh(geo, mat);
+          const R = hr * 1.06, x = Math.sin(th) * Math.sin(a), y = Math.cos(th), z = Math.sin(th) * Math.cos(a);
+          m.position.set(x * R, hy + y * R - len * 0.45, z * R);
+          m.rotation.order = 'YXZ'; m.rotation.y = a; m.rotation.x = -(Math.PI / 2 - th) * 0.9 + 0.12;
+          g.add(m);
+        };
+        for (let k = 0; k < 9; k++) {
+          const a = Math.PI * (0.3 + k * 1.4 / 8) ;            // 옆과 뒤로 돌아가며
+          const back = Math.abs(Math.cos(a)) * (Math.cos(a) < 0 ? 1 : 0);
+          petal(a, 1.18, 0.15 + back * 0.05, k % 2 ? PET : PET2);
+          petal(-a, 1.18, 0.15 + back * 0.05, k % 2 ? PET2 : PET);
         }
-        g.add(blob(hr * 0.98, PET, 0, hy + hr * 0.32, -0.05, 1.06, 0.8, 1.0));
-        // 앞머리 꽃잎 두 장
-        [-1, 1].forEach(s => { const p = blob(0.11, PET, s * 0.09, hy + hr * 0.78, hr * 0.5, 1.2, 0.6, 0.5); p.rotation.set(-0.9, 0, s * 0.4); g.add(p); });
+        // 이마의 앞머리 꽃잎
+        [-0.38, 0, 0.38].forEach((a, i) => petal(a, 0.92, 0.075, i === 1 ? PET : PET2));
         const STEM = clay('#6e9a4c');
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.022, 0.12, 10), STEM); stem.position.set(0.01, hy + hr * 1.05 + 0.05, 0); stem.rotation.z = -0.25; g.add(stem);
-        const lf = blob(0.06, STEM, 0.07, hy + hr * 1.05 + 0.06, 0, 1, 0.25, 0.5); lf.rotation.z = 0.5; g.add(lf);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.11, 10), STEM); stem.position.set(0.005, hy + hr * 1.07 + 0.045, 0); stem.rotation.z = -0.2; g.add(stem);
+        const lf = blob(0.065, STEM, 0.075, hy + hr * 1.07 + 0.05, 0, 1, 0.22, 0.45); lf.rotation.z = 0.45; g.add(lf);
       }
       return g;
     }
@@ -2484,7 +2495,7 @@ export function startGame(E) {
     { id: 'tea',    label: '花园茶话会', icon: 'ic_tea', pos: [47.0, -3.2, 2.3] },
     { id: 'mail',   label: '信箱', icon: 'ic_mail', pos: [36.0, -6.2, 2.75] },
     { id: 'mr',     label: '户外花园', icon: 'ic_mr', pos: [40.0, 6.0, 2.75] },
-    { id: 'basket', label: '花篮工坊', icon: 'ic_basket', pos: [47.8, -12.6, 2.45], walkIn: true }
+    { id: 'basket', label: '花篮工坊', icon: 'ic_basket', pos: [47.8, -12.9, 2.75], walkIn: true }
   ];
   const entranceObjs = ENTRANCES.map(en => {
     const CW = 300, CH = 380;

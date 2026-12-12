@@ -19,7 +19,7 @@ void main(){
   if (blurOn > 0.5) {
     vec4 c = blurVP * vec4(vW, 1.0);
     vec2 s = c.xy / c.w * 0.5 + 0.5;
-    if (c.w > 0.0) bg = texture2D(blurTex, clamp(s, 0.002, 0.998)).rgb * 0.94 + 0.07;
+    if (c.w > 0.0) bg = texture2D(blurTex, clamp(s, 0.002, 0.998)).rgb * 0.97 + 0.03;
   }
   // frosted only on the glass (alpha >= 0.1); soft glows outside stay as they are
   float f = smoothstep(0.07, 0.12, t.a);
@@ -31,8 +31,8 @@ void main(){
 export const FONT = '"Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
 export const C = {
   green: '#6b9a5b', greenDark: '#4f7d42', greenSoft: '#e3efdc', ink: '#2b2b2b', sub: '#6c6c6c',
-  glass: 'rgba(255,255,255,0.18)', glassEdge: 'rgba(255,255,255,0.95)', card: 'rgba(255,255,255,0.22)',
-  pill: 'rgba(255,255,255,0.24)', gold: '#f2c14e', goldDark: '#d29a1e', blue: '#5a9bd8', danger: '#c86a5a',
+  glass: 'rgba(255,255,255,0.12)', glassEdge: 'rgba(255,255,255,0.95)', card: 'rgba(255,255,255,0.16)',
+  pill: 'rgba(255,255,255,0.2)', gold: '#f2c14e', goldDark: '#d29a1e', blue: '#5a9bd8', danger: '#c86a5a',
   badge: '#f6d77a', lock: '#b9b9b9'
 };
 

@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=55';
-import { loadState, saveState } from './data.js?v=55';
-import { startGame } from './game.js?v=55';
-import { accountGate } from './account.js?v=55';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=56';
+import { loadState, saveState } from './data.js?v=56';
+import { startGame } from './game.js?v=56';
+import { accountGate } from './account.js?v=56';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -755,7 +755,7 @@ function blurPass() {
   renderer.xr.enabled = false;
   renderer.setRenderTarget(rtScene); renderer.render(scene, blurCam);
   const pass = (src, dst, x, y) => { blurMat.uniforms.src.value = src.texture; blurMat.uniforms.dir.value.set(x / src.width, y / src.height); renderer.setRenderTarget(dst); renderer.render(blurScene, orthoCam); };
-  pass(rtScene, rtA, 1, 0); pass(rtA, rtB, 0, 1); pass(rtB, rtA, 1.2, 0); pass(rtA, rtB, 0, 1.2);
+  pass(rtScene, rtA, 1, 0); pass(rtA, rtB, 0, 1);
   renderer.setRenderTarget(prev);
   renderer.xr.enabled = xrOn;
   for (const o of hidden) o.visible = true;
@@ -1016,7 +1016,7 @@ function buildClouds(root) {
 
 // ---------- 고화질 구운 텍스처: 색(albedo) × 빛(lightmap) ----------
 const BAKE_SETS = 4;
-const ASSET_V = 16; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
+const ASSET_V = 17; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
 async function loadBakedMaterials() {
   let info = null;
   try { info = await fetch(`models/bake/bake.json?v=${ASSET_V}`).then(r => r.json()); } catch (e) { return {}; }
