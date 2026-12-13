@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=60';
-import { loadState, saveState } from './data.js?v=60';
-import { startGame } from './game.js?v=60';
-import { accountGate } from './account.js?v=60';
+import { Panel, Bubble, C, loadIcons, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS, BLUR } from './ui.js?v=61';
+import { loadState, saveState } from './data.js?v=61';
+import { startGame } from './game.js?v=61';
+import { accountGate } from './account.js?v=61';
 
 // Blender 좌표(x, y, z) → three 좌표
 const FLOOR_Y = 0.133;
@@ -1057,7 +1057,7 @@ function buildClouds(root) {
 
 // ---------- 고화질 구운 텍스처: 색(albedo) × 빛(lightmap) ----------
 const BAKE_SETS = 4;
-const ASSET_V = 19; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
+const ASSET_V = 20; // 모델·텍스처를 바꾸면 숫자를 올려서 새로 받게 하기
 async function loadBakedMaterials() {
   let info = null;
   try { info = await fetch(`models/bake/bake.json?v=${ASSET_V}`).then(r => r.json()); } catch (e) { return {}; }
@@ -1095,7 +1095,7 @@ const ICONS = ['rose', 'hydrangea', 'anemone', 'poppy', 'daffodil', 'iris', 'tul
   'wheelbarrow', 'sieve', 'kneeling_pad', 'hose', 'hand_fork', 'gloves', 'fertilizer', 'watering_can', 'basket', 'soil',
   'seeds', 'pot', 'plant_labels', 'pruners', 'hoe', 'cultivator', 'weeder', 'dibber',
   'ic_basket', 'ic_market', 'ic_flowers', 'ic_tea', 'ic_mail', 'ribbon', 'wrap', 'pesticide', 'storage', 'guide_book', 'seed_daisy_pkt', 'seed_tulip_pkt', 'settings_gear', 'ic_mr', 'seedling', 'basket_small', 'basket_field', 'basket_sun',
-  'ic_trowel', 'coin', 'seed_rose_pkt', 'seed_hydrangea_pkt', 'seed_anemone_pkt', 'seed_poppy_pkt', 'seed_daffodil_pkt', 'seed_iris_pkt'];
+  'ic_trowel', 'coin', 'seed_rose_pkt', 'seed_hydrangea_pkt', 'seed_anemone_pkt', 'seed_poppy_pkt', 'seed_daffodil_pkt', 'seed_iris_pkt', 'seed_sunflower_pkt'];
 
 async function boot() {
   const draco = new DRACOLoader().setDecoderPath('vendor/three/addons/libs/draco/gltf/');
@@ -1132,7 +1132,8 @@ async function boot() {
       root.traverse(o => {
         if (!o.isMesh) return;
         const map = o.material.map; if (map) { map.anisotropy = renderer.capabilities.getMaxAnisotropy(); map.colorSpace = THREE.SRGBColorSpace; }
-        o.material = E.gradeMat(new THREE.MeshBasicMaterial({ map, color: map ? 0xffffff : o.material.color, side: THREE.DoubleSide }));
+        const vc = !map && !!o.geometry.attributes.color; // filled faces carry their color per vertex
+        o.material = E.gradeMat(new THREE.MeshBasicMaterial({ map, color: map || vc ? 0xffffff : o.material.color, vertexColors: vc, side: THREE.DoubleSide }));
         basicMats.push(o.material);
       });
       root.updateMatrixWorld(true);

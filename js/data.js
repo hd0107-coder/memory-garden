@@ -2,7 +2,7 @@
 export const ITEMS = {
   seed_tulip:     { name: '튤립 씨앗',     icon: 'seed_tulip_pkt', flower: 'tulip',     price: 10, tab: 0, kind: 'seed' },
   seed_daisy:     { name: '데이지 씨앗',   icon: 'seed_daisy_pkt', flower: 'daisy',     price: 10, tab: 0, kind: 'seed' },
-  seed_sunflower: { name: '해바라기 씨앗', icon: 'seeds', flower: 'sunflower', price: 10, tab: 0, kind: 'seed' },
+  seed_sunflower: { name: '해바라기 씨앗', icon: 'seed_sunflower_pkt', flower: 'sunflower', price: 10, tab: 0, kind: 'seed' },
   seed_rose:      { name: '장미 씨앗',     icon: 'seed_rose_pkt',      flower: 'rose',      price: 12, tab: 0, kind: 'seed' },
   seed_hydrangea: { name: '수국 씨앗',     icon: 'seed_hydrangea_pkt', flower: 'hydrangea', price: 12, tab: 0, kind: 'seed' },
   seed_anemone:   { name: '아네모네 씨앗', icon: 'seed_anemone_pkt',   flower: 'anemone',   price: 12, tab: 0, kind: 'seed' },

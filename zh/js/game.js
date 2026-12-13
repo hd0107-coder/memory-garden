@@ -1,7 +1,7 @@
 // 기억정원 · 게임 화면과 규칙 (한국어)
 import * as THREE from 'three';
-import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=60';
-import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=60';
+import { Panel, Bubble, C, drawGlyph, drawIcon, FONT, B, yawOf, UI_OBJS } from './ui.js?v=61';
+import { ITEMS, BASKETS, FLOWER_PRICE, basketPrice, SHOP_TABS, FLOWERS, STAGE_NAMES, FLASH_POOL, flashCfg, todayStr, clearState } from './data.js?v=61';
 
 const W = 1920, H = 1080;
 const rnd = n => Math.floor(Math.random() * n);
@@ -2155,7 +2155,6 @@ export function startGame(E) {
     const draw = () => open(P => {
       P.glass(560, 30, 800, 110, 55);
       P.text(`主题：${p.topic}`, W / 2, 86, { size: 44, weight: 700 });
-      exitBtn(P, () => teaEnd());
       P.glass(660, 190, 600, 470, 50);
       P.circle(W / 2, 360, 130, '#eef4e8'); P.icon(p.icon || 'tulip', W / 2, 360, 200);
       P.text('看到这朵花，你会想起什么？', W / 2, 580, { size: 36, weight: 600 });
